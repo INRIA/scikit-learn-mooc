@@ -360,8 +360,10 @@ print(f"Prevalence of the class 'donated': {prevalence:.2f}")
 # another name for recall. However, specificity measures the proportion of
 # correctly classified samples in the negative class defined as: TN / (TN + FP).
 # Similar to the precision-recall curve, sensitivity and specificity are
-# generally plotted as a curve called the Receiver Operating Characteristic
-# (ROC) curve. Below is such a curve:
+# generally used to plot a curve called the Receiver Operating Characteristic
+# (ROC) curve. More specifically, the ROC curve is a plot of the true positive
+# rate (sensitivity) against the false positive rate (1 - specificity) as the
+# discrimination threshold is varied. Below is such a curve:
 
 # %%
 from sklearn.metrics import RocCurveDisplay

@@ -49,16 +49,12 @@ jobs:
       run: |
         bash build_tools/build_jupyter_book.sh
 
-    # The JupyterLite site is served from the "jupyterlite" subfolder of the
-    # JupyterBook. It is only built for pull requests, not published on gh-pages.
     - name: Set up the JupyterLite build environment
-      if: ${{ github.event_name == 'pull_request' }}
       uses: mamba-org/setup-micromamba@v2
       with:
         environment-file: jupyterlite/build-environment.yml
 
     - name: Build the JupyterLite site
-      if: ${{ github.event_name == 'pull_request' }}
       # login shell, needed to activate the micromamba environment
       shell: bash -el {0}
       run: |

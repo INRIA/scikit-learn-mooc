@@ -27,8 +27,14 @@ jobs:
 
       - name: Get pull request number
         id: pull-request-number
+        # The artifact comes from a PR build, so only accept a number before
+        # using it in shell commands that have access to the Netlify secrets.
         run: |
-          export PULL_REQUEST_NUMBER=`cat pull_request_number`
+          PULL_REQUEST_NUMBER=$(cat pull_request_number)
+          if ! [[ "$PULL_REQUEST_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "Invalid pull request number: '$PULL_REQUEST_NUMBER'"
+            exit 1
+          fi
           echo "PULL_REQUEST_NUMBER=$PULL_REQUEST_NUMBER"
           echo "result=${PULL_REQUEST_NUMBER}" >> $GITHUB_OUTPUT
 
@@ -40,9 +46,10 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{secrets.NETLIFY_AUTH_TOKEN}}
           NETLIFY_SITE_ID: ${{secrets.NETLIFY_SITE_ID}}
+          PULL_REQUEST_NUMBER: ${{steps.pull-request-number.outputs.result}}
         run: |
-          echo "Deploying PR ${{steps.pull-request-number.outputs.result}} to Netlify"
-          netlify deploy --dir=jupyter-book/_build/html --alias=pull-request-${{steps.pull-request-number.outputs.result}}
+          echo "Deploying PR $PULL_REQUEST_NUMBER to Netlify"
+          netlify deploy --dir=jupyter-book/_build/html --alias=pull-request-$PULL_REQUEST_NUMBER
 
       - name: 'Commit Status: Update deployment status'
         uses: myrotvorets/set-commit-status-action@1.1.6

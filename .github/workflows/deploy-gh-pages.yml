@@ -49,6 +49,18 @@ jobs:
       run: |
         bash build_tools/build_jupyter_book.sh
 
+    - name: Set up the JupyterLite build environment
+      uses: mamba-org/setup-micromamba@v2
+      with:
+        environment-file: jupyterlite/build-environment.yml
+
+    - name: Build the JupyterLite site
+      # login shell, needed to activate the micromamba environment
+      shell: bash -el {0}
+      run: |
+        make jupyterlite
+        cp -r jupyterlite/_output jupyter-book/_build/html/jupyterlite
+
     - name: Save the PR number
       env:
         GITHUB_PULL_REQUEST_NUMBER: ${{github.event.number}}

@@ -38,6 +38,7 @@ write_changed_html() {
             echo '<ul>'
             echo "$affected" | sed 's|.*|<li><a href="&">&</a> [<a href="https://inria.github.io/scikit-learn-mooc/&">main</a>]|'
             echo '</ul><p>This PR JupyterBook <a href="index.html">index</a>'
+            echo '<p>This PR JupyterLite <a href="jupyterlite/lab/index.html">site</a>'
             echo '</ul></body></html>'
         ) > "$jupyter_book_build_dir/_changed.html"
     else

@@ -1,0 +1,2 @@
+"use strict";(self.rspackChunk_JUPYTERLAB_CORE_OUTPUT=self.rspackChunk_JUPYTERLAB_CORE_OUTPUT||[]).push([[1],{35880(e,r,t){t.r(r),t.d(r,{INotebookTree:()=>T,NotebookTreeWidget:()=>s});var o=t(25255),a=t(83652);class s extends a.TabPanel{constructor(){super({tabPlacement:"top",tabsMovable:!0,renderer:o.TabBarSvg.defaultRenderer}),this.addClass("jp-TreePanel")}}let T=new(t(84071)).Token("@jupyter-notebook/tree:INotebookTree")}}]);
+//# sourceMappingURL=1.8c83525.js.map

@@ -1,0 +1,818 @@
+// Copyright (c) Jupyter Development Team.
+// Distributed under the terms of the Modified BSD License.
+
+import { NotebookApp } from '@jupyter-notebook/application';
+
+// The webpack public path needs to be set before loading the CSS assets.
+import { PageConfig } from '@jupyterlab/coreutils';
+
+import { UserDisabledExtensions } from '@jupyterlite/apputils';
+
+import { PluginRegistry } from '@lumino/coreutils';
+
+import { Signal } from '@lumino/signaling';
+
+import './style.js';
+
+// custom list of disabled plugins
+const disabled = [
+  "@jupyterlab/application-extension:dirty",
+  "@jupyterlab/application-extension:commands",
+  "@jupyterlab/application-extension:info",
+  "@jupyterlab/application-extension:layout",
+  "@jupyterlab/application-extension:logo",
+  "@jupyterlab/application-extension:main",
+  "@jupyterlab/application-extension:move-widget",
+  "@jupyterlab/application-extension:notfound",
+  "@jupyterlab/application-extension:paths",
+  "@jupyterlab/application-extension:property-inspector",
+  "@jupyterlab/application-extension:shell",
+  "@jupyterlab/application-extension:status",
+  "@jupyterlab/application-extension:top-bar",
+  "@jupyterlab/application-extension:tree-resolver",
+  "@jupyterlab/apputils-extension:announcements",
+  "@jupyterlab/apputils-extension:kernel-status",
+  "@jupyterlab/apputils-extension:palette-restorer",
+  "@jupyterlab/apputils-extension:print",
+  "@jupyterlab/apputils-extension:resolver",
+  "@jupyterlab/apputils-extension:running-sessions-status",
+  "@jupyterlab/apputils-extension:splash",
+  "@jupyterlab/apputils-extension:workspaces",
+  "@jupyterlab/console-extension:kernel-status",
+  "@jupyterlab/docmanager-extension:download",
+  "@jupyterlab/docmanager-extension:path-status",
+  "@jupyterlab/docmanager-extension:saving-status",
+  "@jupyterlab/filebrowser-extension:download",
+  "@jupyterlab/filebrowser-extension:share-file",
+  "@jupyterlab/filebrowser-extension:widget",
+  "@jupyterlab/fileeditor-extension:editor-syntax-status",
+  "@jupyterlab/fileeditor-extension:language-server",
+  "@jupyterlab/fileeditor-extension:search",
+  "@jupyterlab/help-extension:about",
+  "@jupyterlab/help-extension:open",
+  "@jupyterlab/lsp-extension:plugin",
+  "@jupyterlab/notebook-extension:export",
+  "@jupyterlab/notebook-extension:execution-indicator",
+  "@jupyterlab/notebook-extension:kernel-status",
+  "@jupyterlab/notebook-extension:language-server",
+  "@jupyterlab/notebook-extension:search",
+  "@jupyterlab/notebook-extension:toc",
+  "@jupyterlab/notebook-extension:update-raw-mimetype",
+  "@jupyterlab/services-extension:config-section-manager",
+  "@jupyterlab/services-extension:connection-status",
+  "@jupyterlab/services-extension:default-drive",
+  "@jupyterlab/services-extension:event-manager",
+  "@jupyterlab/services-extension:kernel-manager",
+  "@jupyterlab/services-extension:kernel-spec-manager",
+  "@jupyterlab/services-extension:nbconvert-manager",
+  "@jupyterlab/services-extension:session-manager",
+  "@jupyterlab/services-extension:setting-manager",
+  "@jupyterlab/services-extension:user-manager",
+  "@jupyterlab/services-extension:workspace-manager",
+  "@jupyter-notebook/application-extension:logo",
+  "@jupyter-notebook/application-extension:opener",
+  "@jupyter-notebook/application-extension:path-opener",
+  "@jupyter-notebook/help-extension:about",
+  "@jupyterlite/application-extension:lsp-connection-manager",
+];
+
+async function createModule(scope, module) {
+  try {
+    const factory = await window._JUPYTERLAB[scope].get(module);
+    const instance = factory();
+    instance.__scope__ = scope;
+    return instance;
+  } catch (e) {
+    console.warn(`Failed to create module: package: ${scope}; module: ${module}`);
+    throw e;
+  }
+}
+
+const IDLE_TIMEOUT = 5000;
+
+/**
+ * Resolve once the browser is idle, or on the next task when
+ * `requestIdleCallback` is not available (Safari before 16.4).
+ */
+function whenIdle() {
+  return new Promise(resolve => {
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(() => resolve(), { timeout: IDLE_TIMEOUT });
+    } else {
+      setTimeout(resolve, 0);
+    }
+  });
+}
+
+/**
+ * The main entry point for the application.
+ */
+export async function main() {
+  const allPlugins = [];
+  const disabledPluginIds = [];
+  const pluginsToRegister = [];
+  const federatedExtensionPromises = [];
+  const federatedMimeExtensionPromises = [];
+  const federatedStylePromises = [];
+  const deferredDisabledFederatedModules = [];
+
+  // The disabled entries from the page config, the app build and the user.
+  const disabledExtensions = [
+    ...PageConfig.Extension.disabled,
+    ...disabled,
+    ...(await UserDisabledExtensions.list())
+  ];
+
+  // Whether a plugin id, or the name of the extension it belongs to, is disabled.
+  const isPluginDisabled = id => {
+    const separatorIndex = id.indexOf(':');
+    const extName = separatorIndex === -1 ? '' : id.slice(0, separatorIndex);
+    return disabledExtensions.some(val => val === id || (extName && val === extName));
+  };
+
+  // A package listed in `disabledExtensions` is disabled as a unit, including
+  // its plugins whose id does not start with the package name.
+  const isExtensionDisabled = name => {
+    return disabledExtensions.includes(name);
+  };
+
+  const warnAboutPackageLevelDisable = (pluginId, scope) => {
+    console.warn(
+      `Plugin ${pluginId} does not start with the name of the extension providing it (${scope}), which is disabled, so this plugin is disabled too. To keep it enabled, list the plugin ids to disable in disabledExtensions instead of ${scope}.`
+    );
+  };
+
+  // This is all the data needed to load and activate plugins. This should be
+  // gathered by the server and put onto the initial page template.
+  const extensions = JSON.parse(
+    PageConfig.getOption('federated_extensions')
+  );
+
+  // The set of federated extension names.
+  const federatedExtensionNames = new Set();
+
+  extensions.forEach(data => {
+    const isDisabled = isExtensionDisabled(data.name);
+    if (data.extension) {
+      federatedExtensionNames.add(data.name);
+      if (isDisabled) {
+        deferredDisabledFederatedModules.push({
+          name: data.name,
+          module: data.extension
+        });
+      } else {
+        federatedExtensionPromises.push(createModule(data.name, data.extension));
+      }
+    }
+    if (data.mimeExtension) {
+      federatedExtensionNames.add(data.name);
+      if (isDisabled) {
+        deferredDisabledFederatedModules.push({
+          name: data.name,
+          module: data.mimeExtension
+        });
+      } else {
+        federatedMimeExtensionPromises.push(createModule(data.name, data.mimeExtension));
+      }
+    }
+    if (data.style && !isDisabled) {
+      federatedStylePromises.push(createModule(data.name, data.style));
+    }
+  });
+
+  function getPlugins(extension) {
+    // Handle commonjs or es2015 modules
+    let exports;
+    if (extension.hasOwnProperty('__esModule')) {
+      exports = extension.default;
+    } else {
+      // CommonJS exports.
+      exports = extension;
+    }
+    return Array.isArray(exports) ? exports : [exports];
+  }
+
+  function createPluginInfo(plugin, extension, isDisabled) {
+    return {
+      id: plugin.id,
+      description: plugin.description,
+      requires: plugin.requires ?? [],
+      optional: plugin.optional ?? [],
+      provides: plugin.provides ?? null,
+      autoStart: plugin.autoStart,
+      enabled: !isDisabled,
+      extension: extension.__scope__
+    };
+  }
+
+  function recordPlugin(plugin, extension, isDisabled) {
+    allPlugins.push(createPluginInfo(plugin, extension, isDisabled));
+    if (isDisabled) {
+      disabledPluginIds.push(plugin.id);
+    }
+  }
+
+  function collectDisabledPlugins(extension) {
+    const plugins = [];
+    for (let plugin of getPlugins(extension)) {
+      if (!isPluginDisabled(plugin.id)) {
+        warnAboutPackageLevelDisable(plugin.id, extension.__scope__);
+      }
+      plugins.push(createPluginInfo(plugin, extension, true));
+    }
+    return plugins;
+  }
+
+  /**
+   * Iterate over active plugins in an extension.
+   *
+   * #### Notes
+   * This also populates the list of all plugins and of the disabled ones.
+   */
+  function* activePlugins(extension) {
+    for (let plugin of getPlugins(extension)) {
+      const disabledById = isPluginDisabled(plugin.id);
+      const isDisabled = disabledById || isExtensionDisabled(extension.__scope__);
+      if (isDisabled && !disabledById) {
+        warnAboutPackageLevelDisable(plugin.id, extension.__scope__);
+      }
+      recordPlugin(plugin, extension, isDisabled);
+      if (isDisabled) {
+        continue;
+      }
+      yield plugin;
+    }
+  }
+
+  // Only collects plugin metadata; disabled plugins must not be registered.
+  async function loadDeferredDisabledFederatedPlugins() {
+    const deferredDisabledFederatedPlugins = await Promise.allSettled(
+      deferredDisabledFederatedModules.map(data => createModule(data.name, data.module))
+    );
+    const disabledPlugins = [];
+
+    deferredDisabledFederatedPlugins.forEach(p => {
+      if (p.status === 'fulfilled') {
+        try {
+          disabledPlugins.push(...collectDisabledPlugins(p.value));
+        } catch (e) {
+          console.error(e);
+        }
+      } else {
+        console.error(p.reason);
+      }
+    });
+
+    return disabledPlugins;
+  }
+
+  // Handle the mime extensions.
+  const mimeExtensions = [];
+  if (!federatedExtensionNames.has('@jupyterlab/javascript-extension')) {
+    try {
+      let ext = require('@jupyterlab/javascript-extension');
+      ext.__scope__ = '@jupyterlab/javascript-extension';
+      for (let plugin of activePlugins(ext)) {
+        mimeExtensions.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/json-extension')) {
+    try {
+      let ext = require('@jupyterlab/json-extension');
+      ext.__scope__ = '@jupyterlab/json-extension';
+      for (let plugin of activePlugins(ext)) {
+        mimeExtensions.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/mermaid-extension')) {
+    try {
+      let ext = require('@jupyterlab/mermaid-extension/lib/mime.js');
+      ext.__scope__ = '@jupyterlab/mermaid-extension';
+      for (let plugin of activePlugins(ext)) {
+        mimeExtensions.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/vega5-extension')) {
+    try {
+      let ext = require('@jupyterlab/vega5-extension');
+      ext.__scope__ = '@jupyterlab/vega5-extension';
+      for (let plugin of activePlugins(ext)) {
+        mimeExtensions.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Add the federated mime extensions.
+  const federatedMimeExtensions = await Promise.allSettled(federatedMimeExtensionPromises);
+  federatedMimeExtensions.forEach(p => {
+    if (p.status === "fulfilled") {
+      for (let plugin of activePlugins(p.value)) {
+        mimeExtensions.push(plugin);
+      }
+    } else {
+      console.error(p.reason);
+    }
+  });
+
+  // Handle the standard extensions.
+  if (!federatedExtensionNames.has('@jupyterlab/application-extension')) {
+    try {
+      let ext = require('@jupyterlab/application-extension');
+      ext.__scope__ = '@jupyterlab/application-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/apputils-extension')) {
+    try {
+      let ext = require('@jupyterlab/apputils-extension');
+      ext.__scope__ = '@jupyterlab/apputils-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/audio-extension')) {
+    try {
+      let ext = require('@jupyterlab/audio-extension');
+      ext.__scope__ = '@jupyterlab/audio-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/cell-toolbar-extension')) {
+    try {
+      let ext = require('@jupyterlab/cell-toolbar-extension');
+      ext.__scope__ = '@jupyterlab/cell-toolbar-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/codemirror-extension')) {
+    try {
+      let ext = require('@jupyterlab/codemirror-extension');
+      ext.__scope__ = '@jupyterlab/codemirror-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/completer-extension')) {
+    try {
+      let ext = require('@jupyterlab/completer-extension');
+      ext.__scope__ = '@jupyterlab/completer-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/console-extension')) {
+    try {
+      let ext = require('@jupyterlab/console-extension');
+      ext.__scope__ = '@jupyterlab/console-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/csvviewer-extension')) {
+    try {
+      let ext = require('@jupyterlab/csvviewer-extension');
+      ext.__scope__ = '@jupyterlab/csvviewer-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/docmanager-extension')) {
+    try {
+      let ext = require('@jupyterlab/docmanager-extension');
+      ext.__scope__ = '@jupyterlab/docmanager-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/filebrowser-extension')) {
+    try {
+      let ext = require('@jupyterlab/filebrowser-extension');
+      ext.__scope__ = '@jupyterlab/filebrowser-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/fileeditor-extension')) {
+    try {
+      let ext = require('@jupyterlab/fileeditor-extension');
+      ext.__scope__ = '@jupyterlab/fileeditor-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/help-extension')) {
+    try {
+      let ext = require('@jupyterlab/help-extension');
+      ext.__scope__ = '@jupyterlab/help-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/imageviewer-extension')) {
+    try {
+      let ext = require('@jupyterlab/imageviewer-extension');
+      ext.__scope__ = '@jupyterlab/imageviewer-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/mainmenu-extension')) {
+    try {
+      let ext = require('@jupyterlab/mainmenu-extension');
+      ext.__scope__ = '@jupyterlab/mainmenu-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/mathjax-extension')) {
+    try {
+      let ext = require('@jupyterlab/mathjax-extension');
+      ext.__scope__ = '@jupyterlab/mathjax-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/mermaid-extension')) {
+    try {
+      let ext = require('@jupyterlab/mermaid-extension');
+      ext.__scope__ = '@jupyterlab/mermaid-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/metadataform-extension')) {
+    try {
+      let ext = require('@jupyterlab/metadataform-extension');
+      ext.__scope__ = '@jupyterlab/metadataform-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/notebook-extension')) {
+    try {
+      let ext = require('@jupyterlab/notebook-extension');
+      ext.__scope__ = '@jupyterlab/notebook-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/rendermime-extension')) {
+    try {
+      let ext = require('@jupyterlab/rendermime-extension');
+      ext.__scope__ = '@jupyterlab/rendermime-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/services-extension')) {
+    try {
+      let ext = require('@jupyterlab/services-extension');
+      ext.__scope__ = '@jupyterlab/services-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/settingeditor-extension')) {
+    try {
+      let ext = require('@jupyterlab/settingeditor-extension');
+      ext.__scope__ = '@jupyterlab/settingeditor-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/shortcuts-extension')) {
+    try {
+      let ext = require('@jupyterlab/shortcuts-extension');
+      ext.__scope__ = '@jupyterlab/shortcuts-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/theme-dark-extension')) {
+    try {
+      let ext = require('@jupyterlab/theme-dark-extension');
+      ext.__scope__ = '@jupyterlab/theme-dark-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/theme-dark-high-contrast-extension')) {
+    try {
+      let ext = require('@jupyterlab/theme-dark-high-contrast-extension');
+      ext.__scope__ = '@jupyterlab/theme-dark-high-contrast-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/theme-light-extension')) {
+    try {
+      let ext = require('@jupyterlab/theme-light-extension');
+      ext.__scope__ = '@jupyterlab/theme-light-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/tooltip-extension')) {
+    try {
+      let ext = require('@jupyterlab/tooltip-extension');
+      ext.__scope__ = '@jupyterlab/tooltip-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/translation-extension')) {
+    try {
+      let ext = require('@jupyterlab/translation-extension');
+      ext.__scope__ = '@jupyterlab/translation-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/ui-components-extension')) {
+    try {
+      let ext = require('@jupyterlab/ui-components-extension');
+      ext.__scope__ = '@jupyterlab/ui-components-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlab/video-extension')) {
+    try {
+      let ext = require('@jupyterlab/video-extension');
+      ext.__scope__ = '@jupyterlab/video-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyter-notebook/application-extension')) {
+    try {
+      let ext = require('@jupyter-notebook/application-extension');
+      ext.__scope__ = '@jupyter-notebook/application-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyter-notebook/console-extension')) {
+    try {
+      let ext = require('@jupyter-notebook/console-extension');
+      ext.__scope__ = '@jupyter-notebook/console-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyter-notebook/docmanager-extension')) {
+    try {
+      let ext = require('@jupyter-notebook/docmanager-extension');
+      ext.__scope__ = '@jupyter-notebook/docmanager-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyter-notebook/help-extension')) {
+    try {
+      let ext = require('@jupyter-notebook/help-extension');
+      ext.__scope__ = '@jupyter-notebook/help-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyter-notebook/tree-extension')) {
+    try {
+      let ext = require('@jupyter-notebook/tree-extension');
+      ext.__scope__ = '@jupyter-notebook/tree-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlite/application-extension')) {
+    try {
+      let ext = require('@jupyterlite/application-extension');
+      ext.__scope__ = '@jupyterlite/application-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlite/apputils-extension')) {
+    try {
+      let ext = require('@jupyterlite/apputils-extension');
+      ext.__scope__ = '@jupyterlite/apputils-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlite/notebook-application-extension')) {
+    try {
+      let ext = require('@jupyterlite/notebook-application-extension');
+      ext.__scope__ = '@jupyterlite/notebook-application-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (!federatedExtensionNames.has('@jupyterlite/services-extension')) {
+    try {
+      let ext = require('@jupyterlite/services-extension');
+      ext.__scope__ = '@jupyterlite/services-extension';
+      for (let plugin of activePlugins(ext)) {
+        pluginsToRegister.push(plugin);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Add the federated extensions.
+  const federatedExtensions = await Promise.allSettled(federatedExtensionPromises);
+  federatedExtensions.forEach(p => {
+    if (p.status === "fulfilled") {
+      for (let plugin of activePlugins(p.value)) {
+        pluginsToRegister.push(plugin);
+      }
+    } else {
+      console.error(p.reason);
+    }
+  });
+
+  // Load all federated component styles and log errors for any that do not
+  (await Promise.allSettled(federatedStylePromises)).filter(({status}) => status === "rejected").forEach(({reason}) => {
+     console.error(reason);
+    });
+
+  // 1. Create a plugin registry
+  const pluginRegistry = new PluginRegistry();
+
+  // 2. Register the plugins
+  pluginRegistry.registerPlugins(pluginsToRegister);
+
+  // 3. Get and resolve the service manager and connection status plugins
+  const IServiceManager = require('@jupyterlab/services').IServiceManager;
+  const serviceManager = await pluginRegistry.resolveRequiredService(IServiceManager);
+
+  // The plugins of the disabled federated extensions are only known once the
+  // application started; the application appends them to its info.
+  const availablePluginsAdded = new Signal({});
+
+  // create the application
+  const app = new NotebookApp({
+    pluginRegistry,
+    mimeExtensions,
+    serviceManager,
+    disabled: {
+      matches: disabledPluginIds,
+      patterns: disabledExtensions
+    },
+    availablePlugins: allPlugins,
+    availablePluginsAdded
+  });
+  app.name = PageConfig.getOption('appName') || 'JupyterLite';
+
+  // Expose global app instance when in dev mode or when toggled explicitly.
+  const exposeAppInBrowser =
+    (PageConfig.getOption('exposeAppInBrowser') || '').toLowerCase() === 'true';
+
+  if (exposeAppInBrowser) {
+    window.jupyterapp = app;
+  }
+
+  // 4. Start the application, which will activate the other plugins
+  await app.start({ bubblingKeydown: true });
+  await app.restored;
+
+  // Keep the disabled extensions from competing with the startup work: wait
+  // for all the plugins to be activated when the app reports it, then for an
+  // idle period.
+  const startupDone = app.allPluginsActivated ?? Promise.resolve();
+  startupDone
+    .then(whenIdle)
+    .then(loadDeferredDisabledFederatedPlugins)
+    .then(plugins => {
+      availablePluginsAdded.emit(plugins);
+    })
+    .catch(reason => {
+      console.error('Error when loading disabled federated extensions:', reason);
+    });
+}

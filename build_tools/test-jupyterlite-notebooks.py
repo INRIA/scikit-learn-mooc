@@ -359,7 +359,10 @@ def main() -> int:
     parser.add_argument(
         "notebooks",
         nargs="*",
-        help="Optional notebook filenames (or stems) to test. Defaults to all notebooks.",
+        help=(
+            "Optional notebook filenames (or stems) to test. Defaults to all "
+            "notebooks except exercise (_ex_) notebooks."
+        ),
     )
     args = parser.parse_args()
 
@@ -404,7 +407,7 @@ def main() -> int:
             )
             return 1
     else:
-        notebooks = all_notebooks
+        notebooks = [n for n in all_notebooks if "_ex_" not in n]
 
     if not notebooks:
         print("No notebooks to test.")

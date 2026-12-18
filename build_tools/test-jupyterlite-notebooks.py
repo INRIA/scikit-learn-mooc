@@ -338,8 +338,8 @@ def main() -> int:
     parser.add_argument(
         "--workers",
         type=int,
-        default=4,
-        help="Number of parallel headless browser workers (default: 4).",
+        default=2,
+        help="Number of parallel headless browser workers (default: 2).",
     )
     parser.add_argument(
         "--extra-notebooks-dir",

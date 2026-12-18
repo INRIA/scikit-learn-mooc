@@ -70,8 +70,8 @@ $(JUPYTER_BOOK_DIR)-full-clean:
 $(JUPYTERLITE_DIR): $(JUPYTERLITE_DIR)-clean
 	mkdir -p $(JUPYTERLITE_DIR)/content/$(NOTEBOOKS_DIR)
 	cp $(NOTEBOOKS_DIR)/*.ipynb $(NOTEBOOKS_DIR)/matplotlibrc $(JUPYTERLITE_DIR)/content/$(NOTEBOOKS_DIR)/
-	git ls-files datasets | xargs cp --parents -t $(JUPYTERLITE_DIR)/content
-	grep -ohE '\.\./figures/[A-Za-z0-9_.-]+' $(NOTEBOOKS_DIR)/*.ipynb | sort -u | sed 's@^\.\./@@' | xargs cp --parents -t $(JUPYTERLITE_DIR)/content
+	git ls-files datasets | tar -cf - -T - | tar -xf - -C $(JUPYTERLITE_DIR)/content
+	grep -ohE '\.\./figures/[A-Za-z0-9_.-]+' $(NOTEBOOKS_DIR)/*.ipynb | sort -u | sed 's@^\.\./@@' | tar -cf - -T - | tar -xf - -C $(JUPYTERLITE_DIR)/content
 	python -c "from sklearn.datasets import fetch_california_housing as f; f(data_home='$(JUPYTERLITE_DIR)/scikit_learn_data')"
 	cd $(JUPYTERLITE_DIR) && jupyter lite build
 

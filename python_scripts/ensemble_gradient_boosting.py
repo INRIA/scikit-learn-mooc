@@ -280,7 +280,6 @@ cv_results_gbdt = cross_validate(
     data,
     target,
     scoring="neg_mean_absolute_error",
-    n_jobs=2,
 )
 
 # %%
@@ -298,13 +297,12 @@ print(
 # %%
 from sklearn.ensemble import RandomForestRegressor
 
-random_forest = RandomForestRegressor(n_estimators=100, n_jobs=2)
+random_forest = RandomForestRegressor(n_estimators=100)
 cv_results_rf = cross_validate(
     random_forest,
     data,
     target,
     scoring="neg_mean_absolute_error",
-    n_jobs=2,
 )
 
 # %%

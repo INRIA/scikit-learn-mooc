@@ -56,7 +56,6 @@ cv_results = cross_validate(
     cv=cv,
     scoring="neg_mean_absolute_error",
     return_train_score=True,
-    n_jobs=2,
 )
 cv_results = pd.DataFrame(cv_results)
 
@@ -125,7 +124,6 @@ disp = ValidationCurveDisplay.from_estimator(
     scoring="neg_mean_absolute_error",
     negate_score=True,
     std_display_style="errorbar",
-    n_jobs=2,
 )
 _ = disp.ax_.set(
     xlabel="Maximum depth of decision tree",

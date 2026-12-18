@@ -42,7 +42,7 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import BaggingRegressor
 
 tree = DecisionTreeRegressor()
-bagging = BaggingRegressor(estimator=tree, n_jobs=2)
+bagging = BaggingRegressor(estimator=tree)
 bagging.fit(data_train, target_train)
 target_predicted = bagging.predict(data_test)
 print(

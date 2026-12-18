@@ -141,7 +141,7 @@ param_grid = {
     "classifier__learning_rate": (0.01, 0.1, 1, 10),  # 4 possible values
     "classifier__max_leaf_nodes": (3, 10, 30),  # 3 possible values
 }  # 12 unique combinations
-model_grid_search = GridSearchCV(model, param_grid=param_grid, n_jobs=2, cv=2)
+model_grid_search = GridSearchCV(model, param_grid=param_grid, cv=2)
 model_grid_search.fit(data_train, target_train)
 
 # %% [markdown]

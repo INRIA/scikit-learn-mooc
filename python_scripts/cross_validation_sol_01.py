@@ -75,7 +75,7 @@ model = make_pipeline(StandardScaler(), SVC())
 from sklearn.model_selection import cross_validate, ShuffleSplit
 
 cv = ShuffleSplit(random_state=0)
-cv_results = cross_validate(model, data, target, cv=cv, n_jobs=2)
+cv_results = cross_validate(model, data, target, cv=cv)
 cv_results = pd.DataFrame(cv_results)
 cv_results
 
@@ -121,7 +121,6 @@ disp = ValidationCurveDisplay.from_estimator(
     score_name="Accuracy",
     std_display_style="errorbar",
     errorbar_kw={"alpha": 0.7},  # transparency for better visualization
-    n_jobs=2,
 )
 
 _ = disp.ax_.set(
@@ -159,7 +158,6 @@ LearningCurveDisplay.from_estimator(
     score_name="Accuracy",
     std_display_style="errorbar",
     errorbar_kw={"alpha": 0.7},  # transparency for better visualization
-    n_jobs=2,
 )
 
 _ = disp.ax_.set(title="Learning curve for support vector machine")

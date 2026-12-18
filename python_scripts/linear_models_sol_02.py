@@ -72,7 +72,6 @@ cv_results = cross_validate(
     target,
     cv=10,
     scoring="neg_mean_absolute_error",
-    n_jobs=2,
 )
 
 # %% [markdown]
@@ -155,7 +154,6 @@ cv_results = cross_validate(
     target,
     cv=10,
     scoring="neg_mean_absolute_error",
-    n_jobs=2,
 )
 print(
     "Mean absolute error on testing set with interactions: "
@@ -204,7 +202,6 @@ disp = ValidationCurveDisplay.from_estimator(
     scoring="neg_mean_absolute_error",
     negate_score=True,
     std_display_style="errorbar",
-    n_jobs=2,
 )
 
 _ = disp.ax_.set(
@@ -232,7 +229,6 @@ cv_results = cross_validate(
     target,
     cv=10,
     scoring="neg_mean_absolute_error",
-    n_jobs=2,
 )
 print(
     "Mean absolute error on testing set with nystroem: "

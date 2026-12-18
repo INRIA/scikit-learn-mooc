@@ -91,13 +91,12 @@ param_distributions = {
     "min_samples_leaf": [1, 2, 5, 10, 20, 50, 100],
 }
 search_cv = RandomizedSearchCV(
-    RandomForestRegressor(n_jobs=2),
+    RandomForestRegressor(),
     param_distributions=param_distributions,
     scoring="neg_mean_absolute_error",
     n_iter=10,
     cv=3,
     random_state=0,
-    # n_jobs=2,  # Uncomment this line if you run locally
 )
 search_cv.fit(data_train, target_train)
 
@@ -185,7 +184,6 @@ search_cv = RandomizedSearchCV(
     scoring="neg_mean_absolute_error",
     n_iter=20,
     random_state=0,
-    # n_jobs=2, # Uncomment this line if you run locally
 )
 search_cv.fit(data_train, target_train)
 

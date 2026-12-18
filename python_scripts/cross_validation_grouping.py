@@ -46,7 +46,7 @@ model = make_pipeline(MinMaxScaler(), LogisticRegression(max_iter=1_000))
 from sklearn.model_selection import cross_val_score, KFold
 
 cv = KFold(shuffle=False)
-test_score_no_shuffling = cross_val_score(model, data, target, cv=cv, n_jobs=2)
+test_score_no_shuffling = cross_val_score(model, data, target, cv=cv)
 print(
     "The average accuracy is "
     f"{test_score_no_shuffling.mean():.3f} ± "
@@ -59,9 +59,7 @@ print(
 
 # %%
 cv = KFold(shuffle=True)
-test_score_with_shuffling = cross_val_score(
-    model, data, target, cv=cv, n_jobs=2
-)
+test_score_with_shuffling = cross_val_score(model, data, target, cv=cv)
 print(
     "The average accuracy is "
     f"{test_score_with_shuffling.mean():.3f} ± "
@@ -195,9 +193,7 @@ _ = plt.title("Underlying writer groups existing in the target")
 from sklearn.model_selection import GroupKFold
 
 cv = GroupKFold()
-test_score = cross_val_score(
-    model, data, target, groups=groups, cv=cv, n_jobs=2
-)
+test_score = cross_val_score(model, data, target, groups=groups, cv=cv)
 print(
     f"The average accuracy is {test_score.mean():.3f} ± {test_score.std():.3f}"
 )

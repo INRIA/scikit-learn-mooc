@@ -87,7 +87,6 @@ model_random_search = RandomizedSearchCV(
     param_distributions=param_distributions,
     scoring="neg_mean_absolute_error",
     n_iter=20,
-    n_jobs=2,
     verbose=1,
     random_state=1,
 )

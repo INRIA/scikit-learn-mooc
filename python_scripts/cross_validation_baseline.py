@@ -50,7 +50,7 @@ from sklearn.model_selection import cross_validate
 
 regressor = DecisionTreeRegressor()
 cv_results_tree_regressor = cross_validate(
-    regressor, data, target, cv=cv, scoring="neg_mean_absolute_error", n_jobs=2
+    regressor, data, target, cv=cv, scoring="neg_mean_absolute_error"
 )
 
 errors_tree_regressor = pd.Series(
@@ -69,7 +69,7 @@ from sklearn.dummy import DummyRegressor
 
 dummy = DummyRegressor(strategy="mean")
 result_dummy = cross_validate(
-    dummy, data, target, cv=cv, scoring="neg_mean_absolute_error", n_jobs=2
+    dummy, data, target, cv=cv, scoring="neg_mean_absolute_error"
 )
 errors_dummy_regressor = pd.Series(
     -result_dummy["test_score"], name="Dummy regressor"
@@ -120,7 +120,7 @@ _ = plt.title("Cross-validation testing errors")
 
 # %%
 result_dummy = cross_validate(
-    dummy, data, target, cv=cv, scoring="r2", return_train_score=True, n_jobs=2
+    dummy, data, target, cv=cv, scoring="r2", return_train_score=True
 )
 r2_train_score_dummy_regressor = pd.Series(
     result_dummy["train_score"], name="Dummy regressor train score"

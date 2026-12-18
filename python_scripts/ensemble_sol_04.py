@@ -80,7 +80,6 @@ results = cross_validate(
     target,
     cv=cv,
     return_estimator=True,
-    # n_jobs=2  # Uncomment this if you run locally
 )
 
 # %% [markdown]

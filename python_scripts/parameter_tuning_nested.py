@@ -122,7 +122,7 @@ param_grid = {
     "classifier__learning_rate": (0.05, 0.5),
     "classifier__max_leaf_nodes": (10, 30),
 }
-model_grid_search = GridSearchCV(model, param_grid=param_grid, n_jobs=2, cv=2)
+model_grid_search = GridSearchCV(model, param_grid=param_grid, cv=2)
 model_grid_search.fit(data, target)
 
 # %% [markdown]
@@ -228,7 +228,7 @@ print(f"Accuracy on test set: {accuracy:.3f}")
 
 # %%
 cv_results = cross_validate(
-    model_grid_search, data, target, cv=5, n_jobs=2, return_estimator=True
+    model_grid_search, data, target, cv=5, return_estimator=True
 )
 
 # %%

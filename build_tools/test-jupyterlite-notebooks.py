@@ -14,13 +14,16 @@ collected and printed in the logs without failing the run.
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 from pathlib import Path
 import sys
 import threading
 import time
 import traceback
+from urllib.parse import urlsplit
 
 from playwright.sync_api import Page, sync_playwright
 
@@ -29,12 +32,77 @@ MAX_OUTPUT_CHARS = 400
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
+    """HTTP handler serving the built JupyterLite site and optional extra notebooks."""
+
+    extra_notebooks: dict[str, Path] = {}
+
     def log_message(self, format, *args):
+        """Suppress per-request HTTP access logs."""
         pass
+
+    def do_GET(self):
+        """Serve extra notebooks and their contents index entries in memory."""
+        path = urlsplit(self.path).path
+        if self.extra_notebooks and path == "/api/contents/notebooks/all.json":
+            self._serve_augmented_contents_index()
+            return
+        if self.extra_notebooks and path.startswith("/files/notebooks/"):
+            name = path.removeprefix("/files/notebooks/")
+            if name in self.extra_notebooks:
+                self._serve_bytes(
+                    self.extra_notebooks[name].read_bytes(),
+                    "application/json",
+                )
+                return
+        super().do_GET()
+
+    def _serve_augmented_contents_index(self):
+        """Return notebooks/all.json with entries appended for extra notebooks."""
+        index_path = (
+            Path(self.directory)
+            / "api"
+            / "contents"
+            / "notebooks"
+            / "all.json"
+        )
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+        existing = {entry["name"] for entry in data.get("content", [])}
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        for name, nb_path in sorted(self.extra_notebooks.items()):
+            if name in existing:
+                continue
+            data["content"].append(
+                {
+                    "content": None,
+                    "created": now,
+                    "format": None,
+                    "hash": None,
+                    "hash_algorithm": None,
+                    "last_modified": now,
+                    "mimetype": None,
+                    "name": name,
+                    "path": f"notebooks/{name}",
+                    "size": nb_path.stat().st_size,
+                    "type": "notebook",
+                    "writable": True,
+                }
+            )
+        payload = json.dumps(data).encode("utf-8")
+        self._serve_bytes(payload, "application/json")
+
+    def _serve_bytes(self, payload: bytes, content_type: str):
+        """Send an HTTP 200 response with the given raw payload and MIME type."""
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
 
 
 @dataclass
 class NotebookResult:
+    """Execution outcome and collected diagnostics for a single notebook."""
+
     name: str
     ok: bool = False
     elapsed: float = 0.0
@@ -43,8 +111,16 @@ class NotebookResult:
     browser_messages: list[str] = field(default_factory=list)
 
 
-def _start_server(output_dir: Path) -> tuple[ThreadingHTTPServer, int]:
-    handler = partial(_QuietHandler, directory=str(output_dir))
+def _start_server(
+    output_dir: Path, extra_notebooks: dict[str, Path] | None = None
+) -> tuple[ThreadingHTTPServer, int]:
+    """Start a background HTTP server on an ephemeral localhost port."""
+
+    class _Handler(_QuietHandler):
+        pass
+
+    _Handler.extra_notebooks = extra_notebooks or {}
+    handler = partial(_Handler, directory=str(output_dir))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -107,6 +183,7 @@ _CHECK_CELLS_JS = r"""() => {
 
 
 def _truncate(text: str, limit: int) -> str:
+    """Strip whitespace and truncate text to at most ``limit`` characters."""
     text = text.strip()
     if len(text) <= limit:
         return text
@@ -114,6 +191,7 @@ def _truncate(text: str, limit: int) -> str:
 
 
 def _indent(text: str, prefix: str = "    ") -> str:
+    """Prefix every line of ``text`` with ``prefix``."""
     return "\n".join(f"{prefix}{line}" for line in text.splitlines())
 
 
@@ -138,6 +216,7 @@ def _collect_browser_messages(page: Page, result: NotebookResult) -> None:
 
 
 def _format_timeout(timeout: float, state: dict | None) -> str:
+    """Format a diagnostic message showing the executing and queued cells on timeout."""
     lines = [f"Timed out after {timeout:.0f}s."]
     if state is None:
         return lines[0]
@@ -164,6 +243,7 @@ def _format_timeout(timeout: float, state: dict | None) -> str:
 def _run_notebook(
     port: int, notebook_name: str, timeout: float
 ) -> NotebookResult:
+    """Open ``notebook_name`` in headless Chromium, run all cells, and collect results."""
     start = time.monotonic()
     result = NotebookResult(name=notebook_name)
     url = f"http://127.0.0.1:{port}/notebooks/index.html?path=notebooks/{notebook_name}"
@@ -223,6 +303,7 @@ def _run_notebook(
 
 
 def _print_result(result: NotebookResult) -> None:
+    """Print the PASS/FAIL status line and any kernel warnings for a notebook."""
     status = "PASS" if result.ok else "FAIL"
     warn_suffix = (
         f" ({len(result.warnings)} warning(s))" if result.warnings else ""
@@ -238,6 +319,7 @@ def _print_result(result: NotebookResult) -> None:
 
 
 def main() -> int:
+    """Parse CLI arguments, execute selected notebooks in parallel, and report results."""
     parser = argparse.ArgumentParser(
         description="Execute JupyterLite notebooks in headless Chromium."
     )
@@ -260,6 +342,21 @@ def main() -> int:
         help="Number of parallel headless browser workers (default: 4).",
     )
     parser.add_argument(
+        "--extra-notebooks-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Optional directory of additional .ipynb files (e.g. wrap-up quiz "
+            "solutions) to serve alongside the built JupyterLite site without "
+            "modifying --output-dir."
+        ),
+    )
+    parser.add_argument(
+        "--only-extra",
+        action="store_true",
+        help="Only run notebooks from --extra-notebooks-dir.",
+    )
+    parser.add_argument(
         "notebooks",
         nargs="*",
         help="Optional notebook filenames (or stems) to test. Defaults to all notebooks.",
@@ -274,7 +371,26 @@ def main() -> int:
         )
         return 1
 
-    all_notebooks = sorted(p.name for p in notebooks_dir.glob("*.ipynb"))
+    extra_notebooks: dict[str, Path] = {}
+    if args.extra_notebooks_dir is not None:
+        if not args.extra_notebooks_dir.is_dir():
+            print(
+                f"Error: {args.extra_notebooks_dir} does not exist.",
+                file=sys.stderr,
+            )
+            return 1
+        extra_notebooks = {
+            p.name: p for p in sorted(args.extra_notebooks_dir.glob("*.ipynb"))
+        }
+
+    if args.only_extra:
+        all_notebooks = sorted(extra_notebooks)
+    else:
+        all_notebooks = sorted(
+            {p.name for p in notebooks_dir.glob("*.ipynb")}
+            | set(extra_notebooks)
+        )
+
     if args.notebooks:
         requested = {
             n if n.endswith(".ipynb") else f"{n}.ipynb" for n in args.notebooks
@@ -290,7 +406,13 @@ def main() -> int:
     else:
         notebooks = all_notebooks
 
-    server, port = _start_server(args.output_dir)
+    if not notebooks:
+        print("No notebooks to test.")
+        return 0
+
+    server, port = _start_server(
+        args.output_dir, extra_notebooks=extra_notebooks
+    )
     print(
         f"Testing {len(notebooks)} notebook(s) on http://127.0.0.1:{port} "
         f"with {args.workers} worker(s)..."

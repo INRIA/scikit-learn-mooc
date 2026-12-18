@@ -18,7 +18,7 @@ all: $(NOTEBOOKS_DIR)
 
 .PHONY: $(NOTEBOOKS_DIR) copy_matplotlibrc sanity_check_$(NOTEBOOKS_DIR) all \
         exercises quizzes $(JUPYTER_BOOK_DIR) $(JUPYTER_BOOK_DIR)-clean $(JUPYTER_BOOK_DIR)-full-clean \
-        $(JUPYTERLITE_DIR) $(JUPYTERLITE_DIR)-clean $(JUPYTERLITE_DIR)-test
+        $(JUPYTERLITE_DIR) $(JUPYTERLITE_DIR)-clean $(JUPYTERLITE_DIR)-test $(JUPYTERLITE_DIR)-test-wrap-up-quizzes
 
 $(NOTEBOOKS_DIR): $(MINIMAL_NOTEBOOK_FILES) copy_matplotlibrc sanity_check_$(NOTEBOOKS_DIR)
 
@@ -80,5 +80,15 @@ $(JUPYTERLITE_DIR)-clean:
 
 # Run all notebooks in the built JupyterLite site using headless Chromium.
 # Requires playwright-python and `playwright install chromium`.
-$(JUPYTERLITE_DIR)-test:
+$(JUPYTERLITE_DIR)-test: $(JUPYTERLITE_DIR)-test-wrap-up-quizzes
 	python build_tools/test-jupyterlite-notebooks.py --output-dir $(JUPYTERLITE_DIR)/_output
+
+# Run the wrap-up quiz solution notebooks in the built JupyterLite site.
+# Skips with a warning if the companion coordination repo is not present.
+$(JUPYTERLITE_DIR)-test-wrap-up-quizzes:
+	@if [ ! -d "$(GITLAB_REPO_JUPYTERBOOK_DIR)" ]; then \
+		echo "WARNING: Companion repo directory '$(GITLAB_REPO_JUPYTERBOOK_DIR)' not found; skipping wrap-up quiz JupyterLite tests." >&2; \
+	else \
+		python build_tools/generate-wrap-up.py $(GITLAB_REPO_JUPYTERBOOK_DIR) $(WRAP_UP_DIR) --format ipynb && \
+		python build_tools/test-jupyterlite-notebooks.py --output-dir $(JUPYTERLITE_DIR)/_output --extra-notebooks-dir $(WRAP_UP_DIR) --only-extra; \
+	fi

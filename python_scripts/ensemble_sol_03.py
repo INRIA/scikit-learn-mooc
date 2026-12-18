@@ -122,7 +122,7 @@ _ = disp.ax_.set(
 
 # %% [markdown]
 # Gradient boosting models overfit when the number of trees is too large. To
-# avoid adding a new unnecessary tree, unlike random-forest gradient-boosting
+# avoid adding a new unnecessary tree, unlike random forests, gradient boosting
 # offers an early-stopping option. Internally, the algorithm uses an
 # out-of-sample set to compute the generalization performance of the model at
 # each addition of a tree. Thus, if the generalization performance is not
@@ -130,9 +130,8 @@ _ = disp.ax_.set(
 #
 # Now, create a gradient-boosting model with `n_estimators=1_000` and
 # `random_state=0`. This number of trees is certainly too large as we have
-# seen above. Change the parameter `n_iter_no_change` such that the gradient
-# boosting fitting stops after adding 5 trees to avoid deterioration of the
-# overall generalization performance.
+# seen above. Change the parameter `n_iter_no_change` so that fitting stops
+# once the validation score has not improved for 5 consecutive iterations.
 
 # %%
 # solution
@@ -147,9 +146,9 @@ gbdt.n_estimators_
 # dataset. Training the gradient boosting model with the entire 1000 trees would
 # have been detrimental.
 
-# Please note that one should not hyperparameter tune the number of estimators
-# for both random forest and gradient boosting models. In this exercise we only
-# show model performance with varying `n_estimators` for educational purposes.
+# Please note that one should not tune the number of estimators for both
+# random forest and gradient boosting models. In this exercise we only show
+# model performance with varying `n_estimators` for educational purposes.
 
 # %% [markdown]
 # Estimate the generalization performance of this model again using the
@@ -165,11 +164,11 @@ error = mean_absolute_error(target_test, gbdt.predict(data_test))
 print(f"On average, our GBDT regressor makes an error of {error:.2f} k$")
 
 # %% [markdown] tags=["solution"]
-# The MAE on the held-out test set is lower than the validation error shown on
-# the right-hand side of the validation curve. Both estimates are within a few
-# k$ of each other, so the cross-validation procedure and the outer train-test
-# split roughly agree on the generalization performance of the model. The test
-# error is lower because the final model is trained on the full training set,
+# The MAE on the held-out test set is lower than the validation error at 100
+# trees on the validation curve. Both estimates are within a few k$ of each
+# other, so the cross-validation procedure and the outer train-test split
+# roughly agree on the generalization performance of the model. The test error
+# is likely lower because the final model is trained on the full training set,
 # while each cross-validation model is trained on a smaller subset (two-thirds
 # of it with `cv=3`). In general, the larger the number of training points, the
 # lower the test error.

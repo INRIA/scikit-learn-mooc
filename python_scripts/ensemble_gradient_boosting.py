@@ -298,7 +298,7 @@ print(
 # %%
 from sklearn.ensemble import RandomForestRegressor
 
-random_forest = RandomForestRegressor(n_estimators=200, n_jobs=2)
+random_forest = RandomForestRegressor(n_estimators=100, n_jobs=2)
 cv_results_rf = cross_validate(
     random_forest,
     data,
@@ -319,11 +319,15 @@ print(f"Average score time: {cv_results_rf['score_time'].mean():.3f} seconds")
 
 # %% [markdown]
 # In terms of computing performance, the forest can be parallelized and then
-# benefit from using multiple cores of the CPU. In terms of scoring performance,
-# both algorithms lead to very close results.
+# benefit from using multiple cores of the CPU, whereas gradient boosting builds
+# its trees sequentially. In terms of scoring performance, both algorithms lead
+# to very close results.
 #
-# However, we see that gradient boosting is overall faster than random forest.
-# One of the reasons is that random forests typically rely on deep trees (that
-# overfit individually) whereas boosting models build shallow trees (that
-# underfit individually) which are faster to fit and predict. In the following
-# exercise we will explore more in depth how these two models compare.
+# In this example, the fit times of the two models are of the same order of
+# magnitude, and which one is faster depends on the hardware and the number of
+# cores available (note that the forest uses 100 trees here and gradient
+# boosting uses 200). Random forests typically rely on deep trees (that overfit
+# individually) whereas boosting models build shallow trees (that underfit
+# individually), where each tree is cheaper to fit and predict. In the
+# following exercise we will explore more in depth how these two models
+# compare.

@@ -79,7 +79,7 @@ data_train, data_test, target_train, target_test = train_test_split(
 
 # %% [markdown]
 # Gradient boosting models overfit when the number of trees is too large. To
-# avoid adding a new unnecessary tree, unlike random-forest gradient-boosting
+# avoid adding a new unnecessary tree, unlike random forests, gradient boosting
 # offers an early-stopping option. Internally, the algorithm uses an
 # out-of-sample set to compute the generalization performance of the model at
 # each addition of a tree. Thus, if the generalization performance is not
@@ -87,9 +87,8 @@ data_train, data_test, target_train, target_test = train_test_split(
 #
 # Now, create a gradient-boosting model with `n_estimators=1_000` and
 # `random_state=0`. This number of trees is certainly too large as we have
-# seen above. Change the parameter `n_iter_no_change` such that the gradient
-# boosting fitting stops after adding 5 trees to avoid deterioration of the
-# overall generalization performance.
+# seen above. Change the parameter `n_iter_no_change` so that fitting stops
+# once the validation score has not improved for 5 consecutive iterations.
 
 # %%
 # Write your code here.

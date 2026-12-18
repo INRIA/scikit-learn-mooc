@@ -18,7 +18,7 @@ all: $(NOTEBOOKS_DIR)
 
 .PHONY: $(NOTEBOOKS_DIR) copy_matplotlibrc sanity_check_$(NOTEBOOKS_DIR) all \
         exercises quizzes $(JUPYTER_BOOK_DIR) $(JUPYTER_BOOK_DIR)-clean $(JUPYTER_BOOK_DIR)-full-clean \
-        $(JUPYTERLITE_DIR) $(JUPYTERLITE_DIR)-clean
+        $(JUPYTERLITE_DIR) $(JUPYTERLITE_DIR)-clean $(JUPYTERLITE_DIR)-test
 
 $(NOTEBOOKS_DIR): $(MINIMAL_NOTEBOOK_FILES) copy_matplotlibrc sanity_check_$(NOTEBOOKS_DIR)
 
@@ -77,3 +77,8 @@ $(JUPYTERLITE_DIR): $(JUPYTERLITE_DIR)-clean
 
 $(JUPYTERLITE_DIR)-clean:
 	rm -rf $(JUPYTERLITE_DIR)/content $(JUPYTERLITE_DIR)/_output $(JUPYTERLITE_DIR)/.jupyterlite.doit.db
+
+# Run all notebooks in the built JupyterLite site using headless Chromium.
+# Requires playwright-python and `playwright install chromium`.
+$(JUPYTERLITE_DIR)-test:
+	python build_tools/test-jupyterlite-notebooks.py --output-dir $(JUPYTERLITE_DIR)/_output

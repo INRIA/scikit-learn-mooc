@@ -24,7 +24,7 @@ from sklearn.model_selection import train_test_split
 data, target = fetch_california_housing(return_X_y=True, as_frame=True)
 target *= 100  # rescale the target in k$
 data_train, data_test, target_train, target_test = train_test_split(
-    data, target, random_state=0, test_size=0.5
+    data, target, random_state=0, test_size=10_320, train_size=5_000
 )
 
 # %% [markdown]
@@ -34,33 +34,36 @@ data_train, data_test, target_train, target_test = train_test_split(
 # ```
 
 # %% [markdown]
-# Create a gradient boosting decision tree with `max_depth=5` and
-# `learning_rate=0.5`.
+# Create a gradient boosting decision tree with `max_depth=5`,
+# `learning_rate=0.5` and `random_state=0`.
 
 # %%
 # solution
 from sklearn.ensemble import GradientBoostingRegressor
 
-gbdt = GradientBoostingRegressor(max_depth=5, learning_rate=0.5)
+gbdt = GradientBoostingRegressor(
+    max_depth=5, learning_rate=0.5, random_state=0
+)
 
 # %% [markdown]
 #
-# Also create a random forest with fully grown trees by setting `max_depth=None`.
+# Also create a random forest with fully grown trees by setting
+# `max_depth=None` and `random_state=0`.
 
 # %%
 # solution
 from sklearn.ensemble import RandomForestRegressor
 
-forest = RandomForestRegressor(max_depth=None)
+forest = RandomForestRegressor(max_depth=None, random_state=0)
 
 # %% [markdown]
 #
 # For both the gradient-boosting and random forest models, create a validation
 # curve using the training set to assess the impact of the number of trees on
 # the performance of each model. Evaluate the list of parameters `param_range =
-# np.array([1, 2, 5, 10, 20, 50, 100, 200])` and score it using
-# `neg_mean_absolute_error`. Remember to set `negate_score=True` to recover the
-# right sign of the Mean Absolute Error.
+# np.array([1, 2, 5, 10, 20, 50, 100])` using 3-fold cross-validation
+# (`cv=3`) and score it using `neg_mean_absolute_error`. Remember to set
+# `negate_score=True` to recover the right sign of the Mean Absolute Error.
 
 # %%
 # solution
@@ -68,13 +71,14 @@ import numpy as np
 
 from sklearn.model_selection import ValidationCurveDisplay
 
-param_range = np.array([1, 2, 5, 10, 20, 50, 100, 200])
+param_range = np.array([1, 2, 5, 10, 20, 50, 100])
 disp = ValidationCurveDisplay.from_estimator(
     forest,
     data_train,
     target_train,
     param_name="n_estimators",
     param_range=param_range,
+    cv=3,
     scoring="neg_mean_absolute_error",
     negate_score=True,
     std_display_style="errorbar",
@@ -102,6 +106,7 @@ disp = ValidationCurveDisplay.from_estimator(
     target_train,
     param_name="n_estimators",
     param_range=param_range,
+    cv=3,
     scoring="neg_mean_absolute_error",
     negate_score=True,
     std_display_style="errorbar",
@@ -123,14 +128,17 @@ _ = disp.ax_.set(
 # each addition of a tree. Thus, if the generalization performance is not
 # improving for several iterations, it stops adding trees.
 #
-# Now, create a gradient-boosting model with `n_estimators=1_000`. This number
-# of trees is certainly too large as we have seen above. Change the parameter
-# `n_iter_no_change` such that the gradient boosting fitting stops after adding
-# 5 trees to avoid deterioration of the overall generalization performance.
+# Now, create a gradient-boosting model with `n_estimators=1_000` and
+# `random_state=0`. This number of trees is certainly too large as we have
+# seen above. Change the parameter `n_iter_no_change` such that the gradient
+# boosting fitting stops after adding 5 trees to avoid deterioration of the
+# overall generalization performance.
 
 # %%
 # solution
-gbdt = GradientBoostingRegressor(n_estimators=1_000, n_iter_no_change=5)
+gbdt = GradientBoostingRegressor(
+    n_estimators=1_000, n_iter_no_change=5, random_state=0
+)
 gbdt.fit(data_train, target_train)
 gbdt.n_estimators_
 
@@ -157,13 +165,11 @@ error = mean_absolute_error(target_test, gbdt.predict(data_test))
 print(f"On average, our GBDT regressor makes an error of {error:.2f} k$")
 
 # %% [markdown] tags=["solution"]
-# We observe that the MAE value measure on the held out test set is close to the
-# validation error measured to the right hand side of the validation curve. This
-# is kind of reassuring, as it means that both the cross-validation procedure
-# and the outer train-test split roughly agree as approximations of the true
-# generalization performance of the model. We can observe that the final
-# evaluation of the test error seems to be even slightly below than the
-# cross-validated test scores. This can be explained because the final model has
-# been trained on the full training set while the cross-validation models have
-# been trained on smaller subsets: in general the larger the number of training
-# points, the lower the test error.
+# The MAE on the held-out test set is lower than the validation error shown on
+# the right-hand side of the validation curve. Both estimates are within a few
+# k$ of each other, so the cross-validation procedure and the outer train-test
+# split roughly agree on the generalization performance of the model. The test
+# error is lower because the final model is trained on the full training set,
+# while each cross-validation model is trained on a smaller subset (two-thirds
+# of it with `cv=3`). In general, the larger the number of training points, the
+# lower the test error.

@@ -305,18 +305,15 @@ np.all(equivalence_pred_proba)
 from sklearn.metrics import PrecisionRecallDisplay
 
 disp = PrecisionRecallDisplay.from_estimator(
-    classifier,
-    data_test,
-    target_test,
-    pos_label="donated",
-    curve_kwargs={"marker": "+"},
+    classifier, data_test, target_test, pos_label="donated", marker="+"
 )
 disp = PrecisionRecallDisplay.from_estimator(
     dummy_classifier,
     data_test,
     target_test,
     pos_label="donated",
-    curve_kwargs={"color": "tab:orange", "linestyle": "--"},
+    color="tab:orange",
+    linestyle="--",
     ax=disp.ax_,
 )
 plt.xlabel("Recall (also known as TPR or sensitivity)")
@@ -413,7 +410,7 @@ PrecisionRecallDisplay.from_estimator(
     data_test,
     target_test,
     pos_label="donated",
-    curve_kwargs={"marker": "+"},
+    marker="+",
     plot_chance_level=True,
     chance_level_kw={"color": "tab:orange", "linestyle": "--"},
     ax=axs[0],

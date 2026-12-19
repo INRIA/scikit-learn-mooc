@@ -141,13 +141,30 @@ _CHECK_CELLS_JS = r"""(expectedCells) => {
     const root = document.querySelector('.jp-Notebook') || document;
     const allCells = Array.from(root.querySelectorAll('.jp-Cell'));
 
+    const isTraceback = (text) =>
+        /^-{10,}\n/.test(text) ||
+        /Traceback \(most recent call last\)/.test(text) ||
+        /^\s*Cell In\[\d+\], line \d+/m.test(text);
+
     const errors = Array.from(
         document.querySelectorAll('[data-mime-type="application/vnd.jupyter.error"]')
     ).map(el => el.innerText.trim()).filter(Boolean);
 
-    const warnings = Array.from(
-        document.querySelectorAll('[data-mime-type="application/vnd.jupyter.stderr"]')
-    ).map(el => el.innerText.trim()).filter(Boolean);
+    // JupyterLab 4 renders both stderr warnings and Python error tracebacks
+    // with data-mime-type="application/vnd.jupyter.stderr", so classify
+    // traceback outputs as errors rather than warnings.
+    const warnings = [];
+    document.querySelectorAll('[data-mime-type="application/vnd.jupyter.stderr"]').forEach(el => {
+        const text = el.innerText.trim();
+        if (!text) {
+            return;
+        }
+        if (isTraceback(text)) {
+            errors.push(text);
+        } else {
+            warnings.push(text);
+        }
+    });
 
     let codeCells = 0;
     let executed = 0;

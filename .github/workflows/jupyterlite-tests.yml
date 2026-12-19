@@ -1,0 +1,36 @@
+name: jupyterlite-tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test-jupyterlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up the JupyterLite build environment
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: jupyterlite/build-environment.yml
+
+      - name: Install Playwright Chromium browser
+        shell: bash -el {0}
+        run: |
+          playwright install --with-deps chromium
+
+      - name: Build the JupyterLite site
+        shell: bash -el {0}
+        run: |
+          make jupyterlite
+
+      - name: Test JupyterLite notebooks in headless Chromium
+        shell: bash -el {0}
+        run: |
+          make jupyterlite-test

@@ -19,13 +19,18 @@
 # cross-validation framework in order to inspect internal parameters found via
 # grid-search.
 #
-# We will use the California housing dataset.
+# We will use a random subset of 5,000 samples from the California housing
+# dataset to keep the nested cross-validation fast.
 
 # %%
 from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
 
 data, target = fetch_california_housing(return_X_y=True, as_frame=True)
 target *= 100  # rescale the target in k$
+data, _, target, _ = train_test_split(
+    data, target, train_size=5_000, random_state=0
+)
 
 # %% [markdown]
 # First, create a histogram gradient boosting regressor. You can set the trees

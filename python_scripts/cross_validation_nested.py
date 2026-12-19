@@ -40,7 +40,7 @@ from sklearn.svm import SVC
 param_grid = {"C": [0.1, 1, 10], "gamma": [0.01, 0.1]}
 model_to_tune = SVC()
 
-search = GridSearchCV(estimator=model_to_tune, param_grid=param_grid, n_jobs=2)
+search = GridSearchCV(estimator=model_to_tune, param_grid=param_grid)
 search.fit(data, target)
 
 # %% [markdown]
@@ -98,11 +98,11 @@ outer_cv = KFold(n_splits=3, shuffle=True, random_state=0)
 
 # Inner cross-validation for parameter search
 model = GridSearchCV(
-    estimator=model_to_tune, param_grid=param_grid, cv=inner_cv, n_jobs=2
+    estimator=model_to_tune, param_grid=param_grid, cv=inner_cv
 )
 
 # Outer cross-validation to compute the testing score
-test_score = cross_val_score(model, data, target, cv=outer_cv, n_jobs=2)
+test_score = cross_val_score(model, data, target, cv=outer_cv)
 print(
     "The mean score using nested cross-validation is: "
     f"{test_score.mean():.3f} ± {test_score.std():.3f}"
@@ -133,13 +133,13 @@ for i in range(N_TRIALS):
 
     # Non_nested parameter search and scoring
     model = GridSearchCV(
-        estimator=model_to_tune, param_grid=param_grid, cv=inner_cv, n_jobs=2
+        estimator=model_to_tune, param_grid=param_grid, cv=inner_cv
     )
     model.fit(data, target)
     test_score_not_nested.append(model.best_score_)
 
     # Nested CV with parameter optimization
-    test_score = cross_val_score(model, data, target, cv=outer_cv, n_jobs=2)
+    test_score = cross_val_score(model, data, target, cv=outer_cv)
     test_score_nested.append(test_score.mean())
 
 # %% [markdown]

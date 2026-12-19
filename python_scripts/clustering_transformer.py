@@ -152,9 +152,12 @@ print(
 from sklearn.model_selection import GridSearchCV
 
 param_name = "columntransformer__kmeans__n_clusters"
-param_grid = {param_name: [10, 30, 100, 300, 1_000, 3_000]}
+param_grid = {param_name: [10, 30, 100, 300]}
 grid_search = GridSearchCV(
-    model_cluster_geo, param_grid=param_grid, scoring="neg_mean_absolute_error"
+    model_cluster_geo,
+    param_grid=param_grid,
+    scoring="neg_mean_absolute_error",
+    verbose=True,
 )
 grid_search.fit(data_train, target_train)
 

@@ -108,7 +108,6 @@ bagged_trees = make_pipeline(
     BaggingClassifier(
         estimator=DecisionTreeClassifier(random_state=0),
         n_estimators=50,
-        n_jobs=2,
         random_state=0,
     ),
 )
@@ -134,7 +133,7 @@ from sklearn.ensemble import RandomForestClassifier
 
 random_forest = make_pipeline(
     preprocessor,
-    RandomForestClassifier(n_estimators=50, n_jobs=2, random_state=0),
+    RandomForestClassifier(n_estimators=50, random_state=0),
 )
 
 # %%

@@ -41,7 +41,7 @@ data_train, data_test, target_train, target_test = train_test_split(
 # is already the default value.
 #
 # ```{caution}
-# Tuning the `n_estimators` for random forests generally result in a waste of
+# Tuning the `n_estimators` for random forests generally results in a waste of
 # computer power. We just need to ensure that it is large enough so that doubling
 # its value does not lead to a significant improvement of the validation error.
 # ```
@@ -91,12 +91,12 @@ param_distributions = {
     "min_samples_leaf": [1, 2, 5, 10, 20, 50, 100],
 }
 search_cv = RandomizedSearchCV(
-    RandomForestRegressor(n_jobs=2),
+    RandomForestRegressor(),
     param_distributions=param_distributions,
     scoring="neg_mean_absolute_error",
     n_iter=10,
+    cv=3,
     random_state=0,
-    # n_jobs=2,  # Uncomment this line if you run locally
 )
 search_cv.fit(data_train, target_train)
 
@@ -108,16 +108,16 @@ cv_results["std_test_error"] = cv_results["std_test_score"]
 cv_results[columns].sort_values(by="mean_test_error")
 
 # %% [markdown]
-# We can observe in our search that we are required to have a large number of
-# `max_leaf_nodes` and thus deep trees. This parameter seems particularly
-# impactful with respect to the other tuning parameters, but large values of
-# `min_samples_leaf` seem to reduce the performance of the model.
+# We can observe in our search that `max_features` has the clearest effect on
+# the validation error (for instance, `max_features=1` degrades performance),
+# while the effects of the leaf-size parameters (`max_leaf_nodes` and
+# `min_samples_leaf`) are less clear with only 10 iterations.
 #
 # In practice, more iterations of random search would be necessary to precisely
-# assert the role of each parameters. Using `n_iter=10` is good enough to
+# assert the role of each parameter. Using `n_iter=10` is good enough to
 # quickly inspect the hyperparameter combinations that yield models that work
 # well enough without spending too much computational resources. Feel free to
-# try more interations on your own.
+# try more iterations on your own.
 #
 # Once the `RandomizedSearchCV` has found the best set of hyperparameters, it
 # uses them to refit the model using the full training set. To estimate the
@@ -184,7 +184,6 @@ search_cv = RandomizedSearchCV(
     scoring="neg_mean_absolute_error",
     n_iter=20,
     random_state=0,
-    # n_jobs=2, # Uncomment this line if you run locally
 )
 search_cv.fit(data_train, target_train)
 
@@ -204,7 +203,7 @@ cv_results[columns].sort_values(by="mean_test_error")
 # ```
 #
 # In this search, we observe that for the best ranked models, having a
-# smaller `learning_rate`, requires more trees or a larger number of leaves
+# smaller `learning_rate` requires more trees or a larger number of leaves
 # for each tree. However, it is particularly difficult to draw more detailed
 # conclusions since the best value of each hyperparameter depends on the other
 # hyperparameter values.

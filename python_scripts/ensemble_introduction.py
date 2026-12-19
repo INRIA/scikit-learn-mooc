@@ -37,7 +37,7 @@ from sklearn.model_selection import cross_validate
 from sklearn.tree import DecisionTreeRegressor
 
 tree = DecisionTreeRegressor(random_state=0)
-cv_results = cross_validate(tree, data, target, n_jobs=2)
+cv_results = cross_validate(tree, data, target)
 scores = cv_results["test_score"]
 
 print(
@@ -77,11 +77,8 @@ tree = GridSearchCV(
     DecisionTreeRegressor(random_state=0),
     param_grid=param_grid,
     cv=cv,
-    n_jobs=2,
 )
-cv_results = cross_validate(
-    tree, data, target, n_jobs=2, return_estimator=True
-)
+cv_results = cross_validate(tree, data, target, return_estimator=True)
 scores = cv_results["test_score"]
 
 print(
@@ -117,7 +114,7 @@ bagging_regressor = BaggingRegressor(
     estimator=estimator, n_estimators=20, random_state=0
 )
 
-cv_results = cross_validate(bagging_regressor, data, target, n_jobs=2)
+cv_results = cross_validate(bagging_regressor, data, target)
 scores = cv_results["test_score"]
 
 print(

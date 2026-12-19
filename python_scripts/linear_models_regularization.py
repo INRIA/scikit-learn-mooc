@@ -436,7 +436,6 @@ cv_results = cross_validate(
     scoring="neg_mean_squared_error",
     return_train_score=True,
     return_estimator=True,
-    n_jobs=2,
 )
 
 # %%

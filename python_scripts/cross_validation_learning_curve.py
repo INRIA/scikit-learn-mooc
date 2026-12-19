@@ -87,7 +87,6 @@ display = LearningCurveDisplay.from_estimator(
     negate_score=True,  # to use when metric starts with "neg_"
     score_name="Mean absolute error (k$)",
     std_display_style="errorbar",
-    n_jobs=2,
 )
 _ = display.ax_.set(xscale="log", title="Learning curve for decision tree")
 

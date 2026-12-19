@@ -46,7 +46,7 @@ from sklearn.linear_model import LogisticRegression
 
 # solution
 model = LogisticRegression()
-test_score = cross_val_score(model, data, target, n_jobs=2)
+test_score = cross_val_score(model, data, target)
 print(f"The mean accuracy is: {test_score.mean():.3f}")
 
 # %% [markdown] tags=["solution"]

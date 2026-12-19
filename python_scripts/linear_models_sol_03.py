@@ -111,7 +111,7 @@ preprocessor = make_column_transformer(
 )
 model = make_pipeline(preprocessor, LogisticRegression(max_iter=5_000))
 cv_results_complex_lr = cross_validate(
-    model, data, target, cv=10, return_estimator=True, n_jobs=2
+    model, data, target, cv=10, return_estimator=True
 )
 test_score_complex_lr = cv_results_complex_lr["test_score"]
 test_score_complex_lr
@@ -234,7 +234,6 @@ cv_results_interactions = cross_validate(
     data,
     target,
     cv=10,
-    n_jobs=2,
 )
 test_score_interactions = cv_results_interactions["test_score"]
 test_score_interactions

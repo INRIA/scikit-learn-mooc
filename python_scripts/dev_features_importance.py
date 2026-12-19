@@ -253,7 +253,6 @@ cv_model = cross_validate(
     y,
     cv=RepeatedKFold(n_splits=5, n_repeats=5),
     return_estimator=True,
-    n_jobs=2,
 )
 coefs = pd.DataFrame(
     [model[1].coef_ for model in cv_model["estimator"]],
@@ -318,7 +317,6 @@ cv_model = cross_validate(
     y,
     cv=RepeatedKFold(n_splits=5, n_repeats=5),
     return_estimator=True,
-    n_jobs=2,
 )
 coefs = pd.DataFrame(
     [model[1].coef_ for model in cv_model["estimator"]],

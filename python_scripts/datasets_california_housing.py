@@ -203,7 +203,6 @@ cv_results = cross_validate(
     california_housing.data,
     california_housing.target,
     return_estimator=True,
-    n_jobs=2,
 )
 
 # %%

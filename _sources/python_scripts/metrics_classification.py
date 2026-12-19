@@ -305,15 +305,18 @@ np.all(equivalence_pred_proba)
 from sklearn.metrics import PrecisionRecallDisplay
 
 disp = PrecisionRecallDisplay.from_estimator(
-    classifier, data_test, target_test, pos_label="donated", marker="+"
+    classifier,
+    data_test,
+    target_test,
+    pos_label="donated",
+    curve_kwargs={"marker": "+"},
 )
 disp = PrecisionRecallDisplay.from_estimator(
     dummy_classifier,
     data_test,
     target_test,
     pos_label="donated",
-    color="tab:orange",
-    linestyle="--",
+    curve_kwargs={"color": "tab:orange", "linestyle": "--"},
     ax=disp.ax_,
 )
 plt.xlabel("Recall (also known as TPR or sensitivity)")
@@ -368,15 +371,18 @@ print(f"Prevalence of the class 'donated': {prevalence:.2f}")
 from sklearn.metrics import RocCurveDisplay
 
 disp = RocCurveDisplay.from_estimator(
-    classifier, data_test, target_test, pos_label="donated", marker="+"
+    classifier,
+    data_test,
+    target_test,
+    pos_label="donated",
+    curve_kwargs={"marker": "+"},
 )
 disp = RocCurveDisplay.from_estimator(
     dummy_classifier,
     data_test,
     target_test,
     pos_label="donated",
-    color="tab:orange",
-    linestyle="--",
+    curve_kwargs={"color": "tab:orange", "linestyle": "--"},
     ax=disp.ax_,
 )
 plt.xlabel("False positive rate")
@@ -407,7 +413,7 @@ PrecisionRecallDisplay.from_estimator(
     data_test,
     target_test,
     pos_label="donated",
-    marker="+",
+    curve_kwargs={"marker": "+"},
     plot_chance_level=True,
     chance_level_kw={"color": "tab:orange", "linestyle": "--"},
     ax=axs[0],
@@ -417,7 +423,7 @@ RocCurveDisplay.from_estimator(
     data_test,
     target_test,
     pos_label="donated",
-    marker="+",
+    curve_kwargs={"marker": "+"},
     plot_chance_level=True,
     chance_level_kw={"color": "tab:orange", "linestyle": "--"},
     ax=axs[1],

@@ -2148,15 +2148,18 @@ threshold. Let’s start by computing the precision-recall curve.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">PrecisionRecallDisplay</span>
 
 <span class="n">disp</span> <span class="o">=</span> <span class="n">PrecisionRecallDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span>
-    <span class="n">classifier</span><span class="p">,</span> <span class="n">data_test</span><span class="p">,</span> <span class="n">target_test</span><span class="p">,</span> <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"+"</span>
+    <span class="n">classifier</span><span class="p">,</span>
+    <span class="n">data_test</span><span class="p">,</span>
+    <span class="n">target_test</span><span class="p">,</span>
+    <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span>
+    <span class="n">curve_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"marker"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">},</span>
 <span class="p">)</span>
 <span class="n">disp</span> <span class="o">=</span> <span class="n">PrecisionRecallDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span>
     <span class="n">dummy_classifier</span><span class="p">,</span>
     <span class="n">data_test</span><span class="p">,</span>
     <span class="n">target_test</span><span class="p">,</span>
     <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span>
-    <span class="n">color</span><span class="o">=</span><span class="s2">"tab:orange"</span><span class="p">,</span>
-    <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span>
+    <span class="n">curve_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"tab:orange"</span><span class="p">,</span> <span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">},</span>
     <span class="n">ax</span><span class="o">=</span><span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Recall (also known as TPR or sensitivity)"</span><span class="p">)</span>
@@ -2169,7 +2172,145 @@ threshold. Let’s start by computing the precision-recall curve.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/379692528dc9943f789311c72486c31df27d8b66cf490971a9ffd1816e59df5e.png" src="../_images/379692528dc9943f789311c72486c31df27d8b66cf490971a9ffd1816e59df5e.png" />
+<div class="output traceback highlight-ipythontb notranslate"><div class="highlight"><pre><span></span><span class="gt">---------------------------------------------------------------------------</span>
+<span class="ne">AttributeError</span><span class="g g-Whitespace">                            </span>Traceback (most recent call last)
+<span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">20</span><span class="p">],</span> <span class="n">line</span> <span class="mi">3</span>
+<span class="g g-Whitespace">      </span><span class="mi">1</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">PrecisionRecallDisplay</span>
+<span class="g g-Whitespace">      </span><span class="mi">2</span> 
+<span class="ne">----&gt; </span><span class="mi">3</span> <span class="n">disp</span> <span class="o">=</span> <span class="n">PrecisionRecallDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span>
+<span class="g g-Whitespace">      </span><span class="mi">4</span>     <span class="n">classifier</span><span class="p">,</span>
+<span class="g g-Whitespace">      </span><span class="mi">5</span>     <span class="n">data_test</span><span class="p">,</span>
+<span class="g g-Whitespace">      </span><span class="mi">6</span>     <span class="n">target_test</span><span class="p">,</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/metrics/_plot/precision_recall_curve.py:408,</span> in <span class="ni">PrecisionRecallDisplay.from_estimator</span><span class="nt">(cls, estimator, X, y, sample_weight, drop_intermediate, response_method, pos_label, name, ax, plot_chance_level, chance_level_kw, despine, **kwargs)</span>
+<span class="g g-Whitespace">    </span><span class="mi">293</span><span class="w"> </span><span class="sd">"""Plot precision-recall curve given an estimator and some data.</span>
+<span class="g g-Whitespace">    </span><span class="mi">294</span><span class="sd"> </span>
+<span class="g g-Whitespace">    </span><span class="mi">295</span><span class="sd"> For general information regarding `scikit-learn` visualization tools, see</span>
+<span class="sd">   (...)    397 &gt;&gt;&gt; plt.show()</span>
+<span class="g g-Whitespace">    </span><span class="mi">398</span><span class="sd"> """</span>
+<span class="g g-Whitespace">    </span><span class="mi">399</span> <span class="n">y_score</span><span class="p">,</span> <span class="n">pos_label</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_validate_and_get_response_values</span><span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">400</span>     <span class="n">estimator</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">401</span>     <span class="n">X</span><span class="p">,</span>
+   <span class="p">(</span><span class="o">...</span><span class="p">)</span>    <span class="mi">405</span>     <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">406</span> <span class="p">)</span>
+<span class="ne">--&gt; </span><span class="mi">408</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_predictions</span><span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">409</span>     <span class="n">y</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">410</span>     <span class="n">y_score</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">411</span>     <span class="n">sample_weight</span><span class="o">=</span><span class="n">sample_weight</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">412</span>     <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">413</span>     <span class="n">pos_label</span><span class="o">=</span><span class="n">pos_label</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">414</span>     <span class="n">drop_intermediate</span><span class="o">=</span><span class="n">drop_intermediate</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">415</span>     <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">416</span>     <span class="n">plot_chance_level</span><span class="o">=</span><span class="n">plot_chance_level</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">417</span>     <span class="n">chance_level_kw</span><span class="o">=</span><span class="n">chance_level_kw</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">418</span>     <span class="n">despine</span><span class="o">=</span><span class="n">despine</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">419</span>     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">420</span> <span class="p">)</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/metrics/_plot/precision_recall_curve.py:575,</span> in <span class="ni">PrecisionRecallDisplay.from_predictions</span><span class="nt">(cls, y_true, y_score, sample_weight, drop_intermediate, pos_label, name, ax, plot_chance_level, chance_level_kw, despine, y_pred, **kwargs)</span>
+<span class="g g-Whitespace">    </span><span class="mi">564</span> <span class="n">prevalence_pos_label</span> <span class="o">=</span> <span class="n">class_count</span><span class="p">[</span><span class="n">pos_label</span><span class="p">]</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">class_count</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="g g-Whitespace">    </span><span class="mi">566</span> <span class="n">viz</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">567</span>     <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">568</span>     <span class="n">recall</span><span class="o">=</span><span class="n">recall</span><span class="p">,</span>
+   <span class="p">(</span><span class="o">...</span><span class="p">)</span>    <span class="mi">572</span>     <span class="n">prevalence_pos_label</span><span class="o">=</span><span class="n">prevalence_pos_label</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">573</span> <span class="p">)</span>
+<span class="ne">--&gt; </span><span class="mi">575</span> <span class="k">return</span> <span class="n">viz</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">576</span>     <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">577</span>     <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">578</span>     <span class="n">plot_chance_level</span><span class="o">=</span><span class="n">plot_chance_level</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">579</span>     <span class="n">chance_level_kw</span><span class="o">=</span><span class="n">chance_level_kw</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">580</span>     <span class="n">despine</span><span class="o">=</span><span class="n">despine</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">581</span>     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">582</span> <span class="p">)</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/metrics/_plot/precision_recall_curve.py:219,</span> in <span class="ni">PrecisionRecallDisplay.plot</span><span class="nt">(self, ax, name, plot_chance_level, chance_level_kw, despine, **kwargs)</span>
+<span class="g g-Whitespace">    </span><span class="mi">215</span>     <span class="n">default_line_kwargs</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span>
+<span class="g g-Whitespace">    </span><span class="mi">217</span> <span class="n">line_kwargs</span> <span class="o">=</span> <span class="n">_validate_style_kwargs</span><span class="p">(</span><span class="n">default_line_kwargs</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+<span class="ne">--&gt; </span><span class="mi">219</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">line_</span><span class="p">,)</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ax_</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">recall</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">,</span> <span class="o">**</span><span class="n">line_kwargs</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">221</span> <span class="n">info_pos_label</span> <span class="o">=</span> <span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">222</span>     <span class="sa">f</span><span class="s2">" (Positive label: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pos_label</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pos_label</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
+<span class="g g-Whitespace">    </span><span class="mi">223</span> <span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">225</span> <span class="n">xlabel</span> <span class="o">=</span> <span class="s2">"Recall"</span> <span class="o">+</span> <span class="n">info_pos_label</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/axes/_axes.py:1792,</span> in <span class="ni">Axes.plot</span><span class="nt">(self, scalex, scaley, data, *args, **kwargs)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1549</span><span class="w"> </span><span class="sd">"""</span>
+<span class="g g-Whitespace">   </span><span class="mi">1550</span><span class="sd"> Plot y versus x as lines and/or markers.</span>
+<span class="g g-Whitespace">   </span><span class="mi">1551</span><span class="sd"> </span>
+<span class="sd">   (...)   1789 (``'green'``) or hex strings (``'#008000'``).</span>
+<span class="g g-Whitespace">   </span><span class="mi">1790</span><span class="sd"> """</span>
+<span class="g g-Whitespace">   </span><span class="mi">1791</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">cbook</span><span class="o">.</span><span class="n">normalize_kwargs</span><span class="p">(</span><span class="n">kwargs</span><span class="p">,</span> <span class="n">mlines</span><span class="o">.</span><span class="n">Line2D</span><span class="p">)</span>
+<span class="ne">-&gt; </span><span class="mi">1792</span> <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_lines</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)]</span>
+<span class="g g-Whitespace">   </span><span class="mi">1793</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+<span class="g g-Whitespace">   </span><span class="mi">1794</span>     <span class="bp">self</span><span class="o">.</span><span class="n">add_line</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/axes/_base.py:331,</span> in <span class="ni">_process_plot_var_args.__call__</span><span class="nt">(self, axes, data, return_kwargs, *args, **kwargs)</span>
+<span class="g g-Whitespace">    </span><span class="mi">329</span>     <span class="n">this</span> <span class="o">+=</span> <span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<span class="g g-Whitespace">    </span><span class="mi">330</span>     <span class="n">args</span> <span class="o">=</span> <span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+<span class="ne">--&gt; </span><span class="mi">331</span> <span class="k">yield from</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plot_args</span><span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">332</span>     <span class="n">axes</span><span class="p">,</span> <span class="n">this</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">ambiguous_fmt_datakey</span><span class="o">=</span><span class="n">ambiguous_fmt_datakey</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">333</span>     <span class="n">return_kwargs</span><span class="o">=</span><span class="n">return_kwargs</span>
+<span class="g g-Whitespace">    </span><span class="mi">334</span> <span class="p">)</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/axes/_base.py:554,</span> in <span class="ni">_process_plot_var_args._plot_args</span><span class="nt">(self, axes, tup, kwargs, return_kwargs, ambiguous_fmt_datakey)</span>
+<span class="g g-Whitespace">    </span><span class="mi">552</span>     <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">553</span> <span class="k">else</span><span class="p">:</span>
+<span class="ne">--&gt; </span><span class="mi">554</span>     <span class="k">return</span> <span class="p">[</span><span class="n">l</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">result</span><span class="p">]</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/axes/_base.py:554,</span> in <span class="ni">&lt;listcomp&gt;</span><span class="nt">(.0)</span>
+<span class="g g-Whitespace">    </span><span class="mi">552</span>     <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">553</span> <span class="k">else</span><span class="p">:</span>
+<span class="ne">--&gt; </span><span class="mi">554</span>     <span class="k">return</span> <span class="p">[</span><span class="n">l</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">result</span><span class="p">]</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/axes/_base.py:547,</span> in <span class="ni">&lt;genexpr&gt;</span><span class="nt">(.0)</span>
+<span class="g g-Whitespace">    </span><span class="mi">542</span> <span class="k">else</span><span class="p">:</span>
+<span class="g g-Whitespace">    </span><span class="mi">543</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<span class="g g-Whitespace">    </span><span class="mi">544</span>         <span class="sa">f</span><span class="s2">"label must be scalar or have the same length as the input "</span>
+<span class="g g-Whitespace">    </span><span class="mi">545</span>         <span class="sa">f</span><span class="s2">"data, but found </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">n_datasets</span><span class="si">}</span><span class="s2"> datasets."</span><span class="p">)</span>
+<span class="ne">--&gt; </span><span class="mi">547</span> <span class="n">result</span> <span class="o">=</span> <span class="p">(</span><span class="n">make_artist</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">j</span> <span class="o">%</span> <span class="n">ncx</span><span class="p">],</span> <span class="n">y</span><span class="p">[:,</span> <span class="n">j</span> <span class="o">%</span> <span class="n">ncy</span><span class="p">],</span> <span class="n">kw</span><span class="p">,</span>
+<span class="g g-Whitespace">    </span><span class="mi">548</span>                       <span class="p">{</span><span class="o">**</span><span class="n">kwargs</span><span class="p">,</span> <span class="s1">'label'</span><span class="p">:</span> <span class="n">label</span><span class="p">})</span>
+<span class="nn">    549           for j, label</span> in <span class="ni">enumerate</span><span class="nt">(labels))</span>
+<span class="g g-Whitespace">    </span><span class="mi">551</span> <span class="k">if</span> <span class="n">return_kwargs</span><span class="p">:</span>
+<span class="g g-Whitespace">    </span><span class="mi">552</span>     <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/axes/_base.py:353,</span> in <span class="ni">_process_plot_var_args._make_line</span><span class="nt">(self, axes, x, y, kw, kwargs)</span>
+<span class="g g-Whitespace">    </span><span class="mi">351</span> <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">kw</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">}</span>  <span class="c1"># Don't modify the original kw.</span>
+<span class="g g-Whitespace">    </span><span class="mi">352</span> <span class="bp">self</span><span class="o">.</span><span class="n">_setdefaults</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prop_cycle</span><span class="o">.</span><span class="n">getdefaults</span><span class="p">(</span><span class="n">kw</span><span class="p">),</span> <span class="n">kw</span><span class="p">)</span>
+<span class="ne">--&gt; </span><span class="mi">353</span> <span class="n">seg</span> <span class="o">=</span> <span class="n">mlines</span><span class="o">.</span><span class="n">Line2D</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">354</span> <span class="k">return</span> <span class="n">seg</span><span class="p">,</span> <span class="n">kw</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/lines.py:431,</span> in <span class="ni">Line2D.__init__</span><span class="nt">(self, xdata, ydata, linewidth, linestyle, color, gapcolor, marker, markersize, markeredgewidth, markeredgecolor, markerfacecolor, markerfacecoloralt, fillstyle, antialiased, dash_capstyle, solid_capstyle, dash_joinstyle, solid_joinstyle, pickradius, drawstyle, markevery, **kwargs)</span>
+<span class="g g-Whitespace">    </span><span class="mi">427</span> <span class="bp">self</span><span class="o">.</span><span class="n">set_markeredgewidth</span><span class="p">(</span><span class="n">markeredgewidth</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">429</span> <span class="c1"># update kwargs before updating data to give the caller a</span>
+<span class="g g-Whitespace">    </span><span class="mi">430</span> <span class="c1"># chance to init axes (and hence unit support)</span>
+<span class="ne">--&gt; </span><span class="mi">431</span> <span class="bp">self</span><span class="o">.</span><span class="n">_internal_update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">432</span> <span class="bp">self</span><span class="o">.</span><span class="n">pickradius</span> <span class="o">=</span> <span class="n">pickradius</span>
+<span class="g g-Whitespace">    </span><span class="mi">433</span> <span class="bp">self</span><span class="o">.</span><span class="n">ind_offset</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/artist.py:1313,</span> in <span class="ni">Artist._internal_update</span><span class="nt">(self, kwargs)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1306</span> <span class="k">def</span><span class="w"> </span><span class="nf">_internal_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">):</span>
+<span class="g g-Whitespace">   </span><span class="mi">1307</span><span class="w">     </span><span class="sd">"""</span>
+<span class="g g-Whitespace">   </span><span class="mi">1308</span><span class="sd">     Update artist properties without prenormalizing them, but generating</span>
+<span class="g g-Whitespace">   </span><span class="mi">1309</span><span class="sd">     errors as if calling `set`.</span>
+<span class="g g-Whitespace">   </span><span class="mi">1310</span><span class="sd"> </span>
+<span class="g g-Whitespace">   </span><span class="mi">1311</span><span class="sd">     The lack of prenormalization is to maintain backcompatibility.</span>
+<span class="g g-Whitespace">   </span><span class="mi">1312</span><span class="sd">     """</span>
+<span class="ne">-&gt; </span><span class="mi">1313</span>     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_update_props</span><span class="p">(</span>
+<span class="g g-Whitespace">   </span><span class="mi">1314</span>         <span class="n">kwargs</span><span class="p">,</span> <span class="s2">"</span><span class="si">{cls.__name__}</span><span class="s2">.set() got an unexpected keyword argument "</span>
+<span class="g g-Whitespace">   </span><span class="mi">1315</span>         <span class="s2">"</span><span class="si">{prop_name!r}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="nn">File /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/artist.py:1271,</span> in <span class="ni">Artist._update_props</span><span class="nt">(self, props, errfmt)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1269</span>         <span class="n">func</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"set_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1270</span>         <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+<span class="ne">-&gt; </span><span class="mi">1271</span>             <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
+<span class="g g-Whitespace">   </span><span class="mi">1272</span>                 <span class="n">errfmt</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">cls</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="n">prop_name</span><span class="o">=</span><span class="n">k</span><span class="p">),</span>
+<span class="g g-Whitespace">   </span><span class="mi">1273</span>                 <span class="n">name</span><span class="o">=</span><span class="n">k</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1274</span>         <span class="n">ret</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">func</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+<span class="g g-Whitespace">   </span><span class="mi">1275</span> <span class="k">if</span> <span class="n">ret</span><span class="p">:</span>
+
+<span class="ne">AttributeError</span>: Line2D.set() got an unexpected keyword argument 'curve_kwargs'
+</pre></div>
+</div>
+<img alt="../_images/4f64a115974ad42ec12ae35fad1dd75ca9762ddeb31220661af7e6240ac2330c.png" src="../_images/4f64a115974ad42ec12ae35fad1dd75ca9762ddeb31220661af7e6240ac2330c.png" />
 </div>
 </div>
 <div class="admonition tip">
@@ -2200,11 +2341,6 @@ of the positive class).</p>
 </pre></div>
 </div>
 </div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Prevalence of the class 'donated': 0.24
-</pre></div>
-</div>
-</div>
 </div>
 <p>The precision and recall metric focuses on the positive class, however, one
 might be interested in the compromise between accurately discriminating the
@@ -2221,15 +2357,18 @@ decision threshold varies.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">RocCurveDisplay</span>
 
 <span class="n">disp</span> <span class="o">=</span> <span class="n">RocCurveDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span>
-    <span class="n">classifier</span><span class="p">,</span> <span class="n">data_test</span><span class="p">,</span> <span class="n">target_test</span><span class="p">,</span> <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"+"</span>
+    <span class="n">classifier</span><span class="p">,</span>
+    <span class="n">data_test</span><span class="p">,</span>
+    <span class="n">target_test</span><span class="p">,</span>
+    <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span>
+    <span class="n">curve_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"marker"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">},</span>
 <span class="p">)</span>
 <span class="n">disp</span> <span class="o">=</span> <span class="n">RocCurveDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span>
     <span class="n">dummy_classifier</span><span class="p">,</span>
     <span class="n">data_test</span><span class="p">,</span>
     <span class="n">target_test</span><span class="p">,</span>
     <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span>
-    <span class="n">color</span><span class="o">=</span><span class="s2">"tab:orange"</span><span class="p">,</span>
-    <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span>
+    <span class="n">curve_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"tab:orange"</span><span class="p">,</span> <span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">},</span>
     <span class="n">ax</span><span class="o">=</span><span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"False positive rate"</span><span class="p">)</span>
@@ -2240,15 +2379,6 @@ decision threshold varies.</p>
 <span class="n">_</span> <span class="o">=</span> <span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Receiver Operating Characteristic curve"</span><span class="p">)</span>
 </pre></div>
 </div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/utils/_plotting.py:176: FutureWarning: `**kwargs` is deprecated and will be removed in 1.9. Pass all matplotlib arguments to `curve_kwargs` as a dictionary instead.
-  warnings.warn(
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/utils/_plotting.py:176: FutureWarning: `**kwargs` is deprecated and will be removed in 1.9. Pass all matplotlib arguments to `curve_kwargs` as a dictionary instead.
-  warnings.warn(
-</pre></div>
-</div>
-<img alt="../_images/2daea74cfe0a29a92f10942e464763a00ce49670961823fc5f0e3345a64b3e82.png" src="../_images/2daea74cfe0a29a92f10942e464763a00ce49670961823fc5f0e3345a64b3e82.png" />
 </div>
 </div>
 <p>This curve was built using the same principle as the precision-recall curve:
@@ -2270,7 +2400,7 @@ available in the ROC and PR displays:</p>
     <span class="n">data_test</span><span class="p">,</span>
     <span class="n">target_test</span><span class="p">,</span>
     <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span>
-    <span class="n">marker</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span>
+    <span class="n">curve_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"marker"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">},</span>
     <span class="n">plot_chance_level</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">chance_level_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"tab:orange"</span><span class="p">,</span> <span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">},</span>
     <span class="n">ax</span><span class="o">=</span><span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
@@ -2280,7 +2410,7 @@ available in the ROC and PR displays:</p>
     <span class="n">data_test</span><span class="p">,</span>
     <span class="n">target_test</span><span class="p">,</span>
     <span class="n">pos_label</span><span class="o">=</span><span class="s2">"donated"</span><span class="p">,</span>
-    <span class="n">marker</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span>
+    <span class="n">curve_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"marker"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">},</span>
     <span class="n">plot_chance_level</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">chance_level_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"tab:orange"</span><span class="p">,</span> <span class="s2">"linestyle"</span><span class="p">:</span> <span class="s2">"--"</span><span class="p">},</span>
     <span class="n">ax</span><span class="o">=</span><span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
@@ -2289,13 +2419,6 @@ available in the ROC and PR displays:</p>
 <span class="n">_</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"PR and ROC curves"</span><span class="p">)</span>
 </pre></div>
 </div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/utils/_plotting.py:176: FutureWarning: `**kwargs` is deprecated and will be removed in 1.9. Pass all matplotlib arguments to `curve_kwargs` as a dictionary instead.
-  warnings.warn(
-</pre></div>
-</div>
-<img alt="../_images/95bc5b5092ec82cf470d26f1c850f887b8ac5cccb41370d4ef4f487ba4c7284a.png" src="../_images/95bc5b5092ec82cf470d26f1c850f887b8ac5cccb41370d4ef4f487ba4c7284a.png" />
 </div>
 </div>
 </section>

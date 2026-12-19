@@ -233,9 +233,17 @@ plot_decision_boundary(logistic_regression, title="Linear classifier")
 
 # %%
 from sklearn.preprocessing import KBinsDiscretizer
+import warnings
+
+warnings.simplefilter("ignore", UserWarning)  # Ignore small bins warning
 
 classifier = make_pipeline(
-    KBinsDiscretizer(n_bins=5, encode="onehot"),  # already the default params
+    KBinsDiscretizer(
+        n_bins=5,
+        encode="onehot",
+        strategy="quantile",
+        quantile_method="averaged_inverted_cdf",
+    ),
     LogisticRegression(),
 )
 classifier
@@ -391,7 +399,12 @@ plot_decision_boundary(classifier, title="RBF Nystroem classifier")
 
 # %%
 classifier = make_pipeline(
-    KBinsDiscretizer(n_bins=5),
+    KBinsDiscretizer(
+        n_bins=5,
+        encode="onehot",
+        strategy="quantile",
+        quantile_method="averaged_inverted_cdf",
+    ),
     Nystroem(kernel="rbf", gamma=1.0, n_components=100),
     LogisticRegression(),
 )

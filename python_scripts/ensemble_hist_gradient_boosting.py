@@ -82,11 +82,17 @@ print(
 # We can first demonstrate the transformation done by the `KBinsDiscretizer`.
 
 # %%
+import warnings
 import numpy as np
 from sklearn.preprocessing import KBinsDiscretizer
 
+warnings.simplefilter("ignore", UserWarning)  # Ignore small bins warning
+
 discretizer = KBinsDiscretizer(
-    n_bins=256, encode="ordinal", strategy="quantile"
+    n_bins=256,
+    encode="ordinal",
+    strategy="quantile",
+    quantile_method="averaged_inverted_cdf",
 )
 data_trans = discretizer.fit_transform(data)
 data_trans

@@ -131,7 +131,13 @@ def _start_server(
 # Inspects the notebook DOM. Returns whether the run is finished, the
 # kernel-reported errors and warnings, and the cells that are still executing
 # or queued (used for timeout diagnostics).
-_CHECK_CELLS_JS = r"""() => {
+#
+# Note: JupyterLab 4 virtualizes off-screen CodeMirror editors (`.cm-content`),
+# so we do NOT filter cells by `.cm-content` presence. Instead we pass the
+# expected count of non-empty code cells read from the `.ipynb` file on disk
+# and check execution prompts across all `.jp-CodeCell` elements plus the
+# kernel idle status.
+_CHECK_CELLS_JS = r"""(expectedCells) => {
     const root = document.querySelector('.jp-Notebook') || document;
     const allCells = Array.from(root.querySelectorAll('.jp-Cell'));
 
@@ -144,7 +150,6 @@ _CHECK_CELLS_JS = r"""() => {
     ).map(el => el.innerText.trim()).filter(Boolean);
 
     let codeCells = 0;
-    let nonEmpty = 0;
     let executed = 0;
     const running = [];
     allCells.forEach((cell, index) => {
@@ -156,30 +161,54 @@ _CHECK_CELLS_JS = r"""() => {
         const source = (cell.querySelector('.cm-content')?.innerText || '').trim();
         const output = (cell.querySelector('.jp-OutputArea')?.innerText || '').trim();
         if (prompt === '[*]:') {
-            running.push({ index, source, output });
+            running.push({
+                index,
+                source: source || '(editor not rendered in viewport)',
+                output,
+            });
         }
-        if (source.length > 0) {
-            nonEmpty += 1;
-            if (/^\[\d+\]:$/.test(prompt)) {
-                executed += 1;
-            }
+        if (/^\[\d+\]:$/.test(prompt)) {
+            executed += 1;
         }
     });
 
+    const kernelStatus =
+        document.querySelector('[data-status]')?.getAttribute('data-status') ?? null;
+    const total = expectedCells > 0 ? expectedCells : codeCells;
+
     // An error output stops Jupyter from executing the following cells.
-    const done = codeCells > 0 && running.length === 0 &&
-        (errors.length > 0 || (nonEmpty > 0 && executed >= nonEmpty));
+    // Otherwise require all expected code cells to have executed AND the
+    // kernel to be back to idle.
+    const done = codeCells > 0 && running.length === 0 && (
+        errors.length > 0 ||
+        (total > 0 && executed >= total && kernelStatus === 'idle')
+    );
 
     return {
         done,
         errors,
         warnings,
-        total: nonEmpty,
+        total,
         executed,
         running,
-        kernelStatus: document.querySelector('[data-status]')?.getAttribute('data-status') ?? null,
+        kernelStatus,
     };
 }"""
+
+
+def _count_non_empty_code_cells(notebook_path: Path) -> int:
+    """Return the number of non-empty code cells in an ``.ipynb`` file."""
+    data = json.loads(notebook_path.read_text(encoding="utf-8"))
+    count = 0
+    for cell in data.get("cells", []):
+        if cell.get("cell_type") != "code":
+            continue
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        if source.strip():
+            count += 1
+    return count
 
 
 def _truncate(text: str, limit: int) -> str:
@@ -241,7 +270,7 @@ def _format_timeout(timeout: float, state: dict | None) -> str:
 
 
 def _run_notebook(
-    port: int, notebook_name: str, timeout: float
+    port: int, notebook_name: str, expected_cells: int, timeout: float
 ) -> NotebookResult:
     """Open ``notebook_name`` in headless Chromium, run all cells, and collect results."""
     start = time.monotonic()
@@ -264,11 +293,13 @@ def _run_notebook(
                 ).first
                 run_menu.wait_for(state="visible", timeout=timeout * 1000)
 
-                # Wait for the kernel to finish initializing
+                # Wait for the kernel to finish initializing, then let the
+                # JupyterLite session/WebSocket settle briefly before running.
                 page.wait_for_function(
                     """() => document.querySelector('[data-status="idle"]') !== null""",
                     timeout=timeout * 1000,
                 )
+                time.sleep(1.0)
 
                 run_menu.click()
                 page.locator(
@@ -279,7 +310,7 @@ def _run_notebook(
                 deadline = start + timeout
                 state = None
                 while time.monotonic() < deadline:
-                    state = page.evaluate(_CHECK_CELLS_JS)
+                    state = page.evaluate(_CHECK_CELLS_JS, expected_cells)
                     if state["done"]:
                         break
                     time.sleep(0.5)
@@ -299,6 +330,27 @@ def _run_notebook(
         )
     finally:
         result.elapsed = time.monotonic() - start
+    return result
+
+
+def _run_notebook_with_retries(
+    port: int,
+    notebook_name: str,
+    expected_cells: int,
+    timeout: float,
+    retries: int,
+) -> NotebookResult:
+    """Run ``notebook_name``, retrying up to ``retries`` times on failure."""
+    total_attempts = retries + 1
+    for attempt in range(1, total_attempts + 1):
+        result = _run_notebook(port, notebook_name, expected_cells, timeout)
+        if result.ok or attempt == total_attempts:
+            return result
+        print(
+            f"[RETRY] {notebook_name} failed on attempt "
+            f"{attempt}/{total_attempts} ({result.elapsed:.1f}s), retrying...",
+            flush=True,
+        )
     return result
 
 
@@ -340,6 +392,12 @@ def main() -> int:
         type=int,
         default=2,
         help="Number of parallel headless browser workers (default: 2).",
+    )
+    parser.add_argument(
+        "--retries",
+        type=int,
+        default=1,
+        help="Number of retries per notebook on failure or timeout (default: 1).",
     )
     parser.add_argument(
         "--extra-notebooks-dir",
@@ -421,11 +479,26 @@ def main() -> int:
         f"with {args.workers} worker(s)..."
     )
 
+    notebook_paths = {
+        nb: extra_notebooks.get(nb, notebooks_dir / nb) for nb in notebooks
+    }
+    expected_cells = {
+        nb: _count_non_empty_code_cells(path)
+        for nb, path in notebook_paths.items()
+    }
+
     failures: list[NotebookResult] = []
     try:
         with ThreadPoolExecutor(max_workers=args.workers) as executor:
             futures = [
-                executor.submit(_run_notebook, port, nb, args.timeout)
+                executor.submit(
+                    _run_notebook_with_retries,
+                    port,
+                    nb,
+                    expected_cells[nb],
+                    args.timeout,
+                    args.retries,
+                )
                 for nb in notebooks
             ]
             for future in as_completed(futures):

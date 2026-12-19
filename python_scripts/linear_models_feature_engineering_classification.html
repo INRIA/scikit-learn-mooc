@@ -2052,9 +2052,17 @@ and kernel approximation.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">KBinsDiscretizer</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="ne">UserWarning</span><span class="p">)</span>  <span class="c1"># Ignore small bins warning</span>
 
 <span class="n">classifier</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
-    <span class="n">KBinsDiscretizer</span><span class="p">(</span><span class="n">n_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">encode</span><span class="o">=</span><span class="s2">"onehot"</span><span class="p">),</span>  <span class="c1"># already the default params</span>
+    <span class="n">KBinsDiscretizer</span><span class="p">(</span>
+        <span class="n">n_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">encode</span><span class="o">=</span><span class="s2">"onehot"</span><span class="p">,</span>
+        <span class="n">strategy</span><span class="o">=</span><span class="s2">"quantile"</span><span class="p">,</span>
+        <span class="n">quantile_method</span><span class="o">=</span><span class="s2">"averaged_inverted_cdf"</span><span class="p">,</span>
+    <span class="p">),</span>
     <span class="n">LogisticRegression</span><span class="p">(),</span>
 <span class="p">)</span>
 <span class="n">classifier</span>
@@ -2612,7 +2620,8 @@ a.param-doc-link::before {
     height: 14px;
     cursor: pointer;
 }
-</style><body><div id="sk-container-id-2" class="sk-top-container"><div class="sk-text-repr-fallback"><pre>Pipeline(steps=[(&#x27;kbinsdiscretizer&#x27;, KBinsDiscretizer()),
+</style><body><div id="sk-container-id-2" class="sk-top-container"><div class="sk-text-repr-fallback"><pre>Pipeline(steps=[(&#x27;kbinsdiscretizer&#x27;,
+                 KBinsDiscretizer(quantile_method=&#x27;averaged_inverted_cdf&#x27;)),
                 (&#x27;logisticregression&#x27;, LogisticRegression())])</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item sk-dashed-wrapped"><div class="sk-label-container"><div class="sk-label  sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually" id="sk-estimator-id-4" type="checkbox" ><label for="sk-estimator-id-4" class="sk-toggleable__label  sk-toggleable__label-arrow"><div><div>Pipeline</div></div><div><a class="sk-estimator-doc-link " rel="noreferrer" target="_blank" href="https://scikit-learn.org/1.8/modules/generated/sklearn.pipeline.Pipeline.html">?<span>Documentation for Pipeline</span></a><span class="sk-estimator-doc-link ">i<span>Not fitted</span></span></div></label><div class="sk-toggleable__content " data-param-prefix="">
         <div class="estimator-table">
             <details>
@@ -2742,7 +2751,7 @@ a.param-doc-link::before {
         </tr>
     
 
-        <tr class="default">
+        <tr class="user-set">
             <td><i class="copy-paste-icon"
                  onclick="copyToClipboard('quantile_method',
                           this.parentElement.nextElementSibling)"
@@ -2754,7 +2763,7 @@ a.param-doc-link::before {
             <span class="param-doc-description">quantile_method: {"inverted_cdf", "averaged_inverted_cdf",<br><br>"closest_observation", "interpolated_inverted_cdf", "hazen",<br>"weibull", "linear", "median_unbiased", "normal_unbiased"},<br>default="linear"<br>Method to pass on to np.percentile calculation when using<br>strategy="quantile". Only `averaged_inverted_cdf` and `inverted_cdf`<br>support the use of `sample_weight != None` when subsampling is not<br>active.<br><br>.. versionadded:: 1.7</span>
         </a>
     </td>
-            <td class="value">&#x27;warn&#x27;</td>
+            <td class="value">&#x27;averaged_inverted_cdf&#x27;</td>
         </tr>
     
 
@@ -3167,15 +3176,7 @@ forceTheme('sk-container-id-2');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/preprocessing/_discretization.py:304: FutureWarning: The current default behavior, quantile_method='linear', will be changed to quantile_method='averaged_inverted_cdf' in scikit-learn version 1.9 to naturally support sample weight equivalence properties by default. Pass quantile_method='averaged_inverted_cdf' explicitly to silence this warning.
-  warnings.warn(
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/preprocessing/_discretization.py:304: FutureWarning: The current default behavior, quantile_method='linear', will be changed to quantile_method='averaged_inverted_cdf' in scikit-learn version 1.9 to naturally support sample weight equivalence properties by default. Pass quantile_method='averaged_inverted_cdf' explicitly to silence this warning.
-  warnings.warn(
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/preprocessing/_discretization.py:304: FutureWarning: The current default behavior, quantile_method='linear', will be changed to quantile_method='averaged_inverted_cdf' in scikit-learn version 1.9 to naturally support sample weight equivalence properties by default. Pass quantile_method='averaged_inverted_cdf' explicitly to silence this warning.
-  warnings.warn(
-</pre></div>
-</div>
-<img alt="../_images/2eec917c32e06325cdf094c18714b65de6df9be7405854752883b96710202f75.png" src="../_images/2eec917c32e06325cdf094c18714b65de6df9be7405854752883b96710202f75.png" />
+<img alt="../_images/d9a67fa376fa2468458ae9ac7fff8583845742f2abb9d15da3b3112af8a9c20a.png" src="../_images/d9a67fa376fa2468458ae9ac7fff8583845742f2abb9d15da3b3112af8a9c20a.png" />
 </div>
 </div>
 <p>We can see that the resulting decision boundary is constrained to follow
@@ -7895,7 +7896,7 @@ forceTheme('sk-container-id-6');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/b12c10867fc56c73009d53fbfd058dbeabb8316ca8cf6e074abaec3171d252d0.png" src="../_images/b12c10867fc56c73009d53fbfd058dbeabb8316ca8cf6e074abaec3171d252d0.png" />
+<img alt="../_images/ed7d185a2121d7a666c51447b88f6a4dda75fb55412db858e94e02f63073c480.png" src="../_images/ed7d185a2121d7a666c51447b88f6a4dda75fb55412db858e94e02f63073c480.png" />
 </div>
 </div>
 <p>The resulting decision boundary is <strong>smooth</strong> and can successfully separate
@@ -7915,7 +7916,12 @@ can combine the binning transformation with a kernel approximation:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">classifier</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
-    <span class="n">KBinsDiscretizer</span><span class="p">(</span><span class="n">n_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
+    <span class="n">KBinsDiscretizer</span><span class="p">(</span>
+        <span class="n">n_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">encode</span><span class="o">=</span><span class="s2">"onehot"</span><span class="p">,</span>
+        <span class="n">strategy</span><span class="o">=</span><span class="s2">"quantile"</span><span class="p">,</span>
+        <span class="n">quantile_method</span><span class="o">=</span><span class="s2">"averaged_inverted_cdf"</span><span class="p">,</span>
+    <span class="p">),</span>
     <span class="n">Nystroem</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n_components</span><span class="o">=</span><span class="mi">100</span><span class="p">),</span>
     <span class="n">LogisticRegression</span><span class="p">(),</span>
 <span class="p">)</span>
@@ -8474,7 +8480,8 @@ a.param-doc-link::before {
     height: 14px;
     cursor: pointer;
 }
-</style><body><div id="sk-container-id-7" class="sk-top-container"><div class="sk-text-repr-fallback"><pre>Pipeline(steps=[(&#x27;kbinsdiscretizer&#x27;, KBinsDiscretizer()),
+</style><body><div id="sk-container-id-7" class="sk-top-container"><div class="sk-text-repr-fallback"><pre>Pipeline(steps=[(&#x27;kbinsdiscretizer&#x27;,
+                 KBinsDiscretizer(quantile_method=&#x27;averaged_inverted_cdf&#x27;)),
                 (&#x27;nystroem&#x27;, Nystroem(gamma=1.0)),
                 (&#x27;logisticregression&#x27;, LogisticRegression())])</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item sk-dashed-wrapped"><div class="sk-label-container"><div class="sk-label  sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually" id="sk-estimator-id-22" type="checkbox" ><label for="sk-estimator-id-22" class="sk-toggleable__label  sk-toggleable__label-arrow"><div><div>Pipeline</div></div><div><a class="sk-estimator-doc-link " rel="noreferrer" target="_blank" href="https://scikit-learn.org/1.8/modules/generated/sklearn.pipeline.Pipeline.html">?<span>Documentation for Pipeline</span></a><span class="sk-estimator-doc-link ">i<span>Not fitted</span></span></div></label><div class="sk-toggleable__content " data-param-prefix="">
         <div class="estimator-table">
@@ -8605,7 +8612,7 @@ a.param-doc-link::before {
         </tr>
     
 
-        <tr class="default">
+        <tr class="user-set">
             <td><i class="copy-paste-icon"
                  onclick="copyToClipboard('quantile_method',
                           this.parentElement.nextElementSibling)"
@@ -8617,7 +8624,7 @@ a.param-doc-link::before {
             <span class="param-doc-description">quantile_method: {"inverted_cdf", "averaged_inverted_cdf",<br><br>"closest_observation", "interpolated_inverted_cdf", "hazen",<br>"weibull", "linear", "median_unbiased", "normal_unbiased"},<br>default="linear"<br>Method to pass on to np.percentile calculation when using<br>strategy="quantile". Only `averaged_inverted_cdf` and `inverted_cdf`<br>support the use of `sample_weight != None` when subsampling is not<br>active.<br><br>.. versionadded:: 1.7</span>
         </a>
     </td>
-            <td class="value">&#x27;warn&#x27;</td>
+            <td class="value">&#x27;averaged_inverted_cdf&#x27;</td>
         </tr>
     
 
@@ -9168,15 +9175,7 @@ forceTheme('sk-container-id-7');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/preprocessing/_discretization.py:304: FutureWarning: The current default behavior, quantile_method='linear', will be changed to quantile_method='averaged_inverted_cdf' in scikit-learn version 1.9 to naturally support sample weight equivalence properties by default. Pass quantile_method='averaged_inverted_cdf' explicitly to silence this warning.
-  warnings.warn(
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/preprocessing/_discretization.py:304: FutureWarning: The current default behavior, quantile_method='linear', will be changed to quantile_method='averaged_inverted_cdf' in scikit-learn version 1.9 to naturally support sample weight equivalence properties by default. Pass quantile_method='averaged_inverted_cdf' explicitly to silence this warning.
-  warnings.warn(
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/sklearn/preprocessing/_discretization.py:304: FutureWarning: The current default behavior, quantile_method='linear', will be changed to quantile_method='averaged_inverted_cdf' in scikit-learn version 1.9 to naturally support sample weight equivalence properties by default. Pass quantile_method='averaged_inverted_cdf' explicitly to silence this warning.
-  warnings.warn(
-</pre></div>
-</div>
-<img alt="../_images/640a531d68cad54fdb750b578bb4972bd1dad34f09f66c1d69fd7b0db339a7d5.png" src="../_images/640a531d68cad54fdb750b578bb4972bd1dad34f09f66c1d69fd7b0db339a7d5.png" />
+<img alt="../_images/e3401707eb5cab635478e37e7bd30873d8ddca0d1f11299e1049f2b0c576b0bd.png" src="../_images/e3401707eb5cab635478e37e7bd30873d8ddca0d1f11299e1049f2b0c576b0bd.png" />
 </div>
 </div>
 <p>It is interesting to observe that this model is still piecewise constant with
@@ -10458,7 +10457,7 @@ forceTheme('sk-container-id-8');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/67b040af9cd4f3babe487291a661920747a21bcbcfcd0cfddc48bf33ec28bb76.png" src="../_images/67b040af9cd4f3babe487291a661920747a21bcbcfcd0cfddc48bf33ec28bb76.png" />
+<img alt="../_images/3b6c79117340b292e62e2e5f7229b96f724e97fd5e0094f7e4dc9b715c3e380e.png" src="../_images/3b6c79117340b292e62e2e5f7229b96f724e97fd5e0094f7e4dc9b715c3e380e.png" />
 </div>
 </div>
 <p>The decision boundary of this pipeline is smooth, but with axis-aligned

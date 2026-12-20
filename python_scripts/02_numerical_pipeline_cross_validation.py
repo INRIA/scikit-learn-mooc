@@ -111,6 +111,13 @@ cv_result
 #   `score_time`
 # - (iii) the default score on the testing data for each fold, `test_score`.
 #
+# Here, `scoring` is not specified, so the pipeline uses the default
+# `LogisticRegression.score`: accuracy. For each fold, `test_score` is the
+# fraction of held-out people whose income class is predicted correctly.
+# For example, a score of 0.80 means 80% correct on that fold. The scores
+# estimate performance on similar unseen data; accuracy alone does not show
+# how errors differ between the income classes.
+#
 # Setting `cv=5` created 5 distinct splits to get 5 variations for the training
 # and testing sets. Each training set is used to fit one model which is then
 # scored on the matching test set. The default strategy when setting `cv=int` is

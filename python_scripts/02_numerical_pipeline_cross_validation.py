@@ -99,7 +99,7 @@ model = make_pipeline(StandardScaler(), LogisticRegression())
 from sklearn.model_selection import cross_validate
 
 model = make_pipeline(StandardScaler(), LogisticRegression())
-cv_result = cross_validate(model, data_numeric, target, cv=5)
+cv_result = cross_validate(model, data_numeric, target, cv=5, scoring="accuracy")
 cv_result
 
 # %% [markdown]
@@ -107,9 +107,15 @@ cv_result
 # contains three entries:
 # - (i) the time to train the model on the training data for each fold,
 #   `fit_time`
-# - (ii) the time to predict with the model on the testing data for each fold,
+# - (ii) the time to score the model on the testing data for each fold,
 #   `score_time`
-# - (iii) the default score on the testing data for each fold, `test_score`.
+# - (iii) the accuracy score on the testing data for each fold, `test_score`.
+#
+# Here, we explicitly set `scoring="accuracy"`. For each fold, `test_score`
+# is the fraction of held-out people whose income class is predicted correctly.
+# For example, a score of 0.80 means 80% correct on that fold. The scores
+# estimate performance on similar unseen data; accuracy alone does not show
+# how errors differ between the income classes.
 #
 # Setting `cv=5` created 5 distinct splits to get 5 variations for the training
 # and testing sets. Each training set is used to fit one model which is then

@@ -166,6 +166,12 @@ _ = plt.title(
 )
 
 # %% [markdown]
+# Each box summarises the accuracy scores from 20 repetitions. The line inside
+# the box marks the median. The box spans the middle 50% of the scores, from
+# the first to the third quartile. The whiskers extend to the most extreme
+# scores within 1.5 times the box width of either end of the box. Points
+# beyond the whiskers are shown individually.
+#
 # We observe that the generalization performance estimated without using nested
 # CV is higher than what we obtain with nested CV. The reason is that the tuning
 # procedure itself selects the model with the highest inner CV score. If there
